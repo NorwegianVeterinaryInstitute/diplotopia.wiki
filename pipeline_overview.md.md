@@ -1,1 +1,1 @@
-![DIPLOTOPIA_overview.drawio.svg](./pipeline_overview.drawio.svg)
+![Overview of pipeline tracks](./pipeline_overview.drawio.svg)
