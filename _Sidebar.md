@@ -1,6 +1,6 @@
 # Diplotopia Pipeline
 
-- [Visual overview - Require Draw.io](./DIPLOTOPIA_overview.drawio.svg)
+- [Visual overview](./pipeline_overview.md)
 - [1. Description](./1_Pipeline_description.md)
 - [2. Installation](./2_Installation.md)
 - [3. How to run](./3_How_to_Run.md)
