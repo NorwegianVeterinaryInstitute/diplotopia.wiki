@@ -1,9 +1,21 @@
 # Diplotopia Pipeline
 
-- [Visual overview](./pipeline_overview)
+
 - [1. Description](./1_Pipeline_description)
 - [2. Installation](./2_Installation)
 - [3. How to run](./3_How_to_Run)
+
+## Details visualisation per track 
+
+<!-- To put here 
+- [PURELY_RAW]
+- [TRYSSEMBLY]
+- [FILTER_CONTIGS]
+- [COMPASS]
+- [HAPLOPURGE]
+- [VARRWRRUM]
+--> 
+
 
 ## Reasoning back choices in the pipeline
 
