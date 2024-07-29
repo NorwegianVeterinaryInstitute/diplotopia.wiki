@@ -7,9 +7,9 @@
 
 ## Reasoning back choices in the pipeline
 
-- [Choices for Filtering contigs](./Filtering_contigs)
-- [Choices for running purge haplotigs](./Haplopurge_choices)
-- [Choices for variant calling preparation and actually variant calling and filtering](./VARWRRUM_choices)
+- [Filtering contigs](./Filtering_contigs)
+- [Running purge haplotigs](./Haplopurge_choices)
+- [Variant calling preparation and actually variant calling and filtering](./VARWRRUM_choices)
 
 ## Additional 
 
