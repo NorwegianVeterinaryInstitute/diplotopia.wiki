@@ -112,3 +112,19 @@ https://genome.sph.umich.edu/wiki/BamUtil:_diff
 -->
 
 ## Normalization of variants representation
+
+
+
+---------
+
+Freebayes output VCF 4.2: <!-- despites its writen in freebayes 4.1 -->  
+> "probabilistic description of allelic variants within a population of samples, but it is equally suited to describing the probability of variation in a single sample."
+
+> citat from 
+ 
+- phred and probability of not being polymorphic (or formula)
+
+
+
+
+

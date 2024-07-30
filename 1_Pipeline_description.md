@@ -81,7 +81,7 @@ The blastn taxonomical results are then collated and used to filter out likely c
 A "positive filter" expression (rlang) is provided by the user. Any taxonomy that is not reflected within the positive filter will be considered as contaminant. We aimed to make the choice of this expression as flexible as possible. It is eg. possible to use an expression composed of several taxonomic ranks, ensuring that we can fine tune the filtering step to obtain a "decontaminated" assembly.
 
 <!-- TODO check how the expression is build -->
-See [Filtering_contigs.md](./Filtering_contigs.md) for more details about the filtering process strategy.
+See [Filtering contigs explanations](./Filtering_contigs.md) for more details about the filtering process strategy.
 
 See also [Installation##Obtain_necessary_external databases], as this track require database/files to be pre-downloaded.
 
@@ -181,6 +181,7 @@ NB: it also allow, by examining the difference to the completeness and size of t
 ? could it be used to provide a general idea of polymorphism at the level it was given before for sapro ? hein ... brrr 
 -->
 
+See also [HAPLOPURGE choices](./explanations/Haplopurge_choices.md)
 
 References
 
@@ -190,43 +191,77 @@ References
 Repositories
 - [purge haplotigs repository](https://bitbucket.org/mroachawri/purge_haplotigs/src/master/) 
 - [MINIMAP repository](https://github.com/lh3/minimap2)
-
+ 
 Manuals and other resources
 
 -------------------------------------------------------------------
 
 ### 6. VARWRRUM: Variants At Regions Where Reference Reads Uniquely Map (STATUS: FUNCTIONAL)
 
-This track prepares the samples for and does statistical variant calling (FreeBayes), and post calling filtering and normalisation of called variants; this for each sample individually but also for all samples as a population. 
+This track prepares the reference (an HaploSSembly / haploid genome assembly) and samples for variant calling. Then it does statistical variant calling (using FreeBayes software), does variant filtering and variant normalisation of called variants; this for each sample individually but also for all samples considered as a single population.  
+Main output: normalised vcf file
 
-<-- need to give some explanations --> 
-- option : using a reference from HAPOPURGE track -> aim : Variant calling on an haploid genome (STATUS: DEV)
+![VARWRRUM track overview](./files/VARWRRUM.drawio.svg)
 
-The variant calling is done by the program FREEBAYES, this posterior to a read mapping mapping step
-(reads mapping uniquely and ... ) with XX. Reads are mapped and sorted according to the reference that is also used for variant calling. **The options are adapted for diploid genomes only**.
-Output filtering. <!-- to be completed -->
 
-Freebayes output VCF 4.1:  
-> "probabilistic description of allelic variants within a population of samples, but it is equally suited to describing the probability of variation in a single sample."
+The detailed track descriptions is provided [here](./explanations/VARWRRUM_choices.md). 
+In short, the reference is softmasked, at least for low complexity regions, 
+<!-- TODO implement rest ? --> 
+the reads of each sample (diploid) <!-- TODO remove the polyploid option or keep as is ? --> 
+are mapped to it, and variants are called for each sample and globaly as a population, using solely reads that are uniquely mapped, this with [Freebayes software](). Variants are filtered, ensuring that solely variants of good quality are retained, and 
+normalised, which allow to compare position of the call between samples. 
+<!-- TODO read more about normalisation variants, should also maybe add phasing here? -->
+
+We implemented different statistics calculation (coverage, presence of mapping tags) at the different stages (pre, during, and after)
+variant calling and filtering. 
+
+As mentioned in [FREEBAYES repository](https://github.com/freebayes/freebayes), 
 > "Users are encouraged to examine their output and both variants which are retained and those they filter out".
-> citat from [FREEBAYES repository](https://github.com/freebayes/freebayes)
- 
-- phred and probability of not being polymorphic (or formula)
-![insert graph here]()
 
+We certainly encorage this practice, as this will allow to adjust filtering criteria, and might also hint about improvement to be gained at the reads mapping filtering and/or assembly masking stages. 
 
-
-
-#### Tools used in this track and references
 
 References
+- [Trim Galore citat](https://doi.org/10.5281/zenodo.5127899)
+- [BWA-MEM article](https://arxiv.org/abs/1303.3997)
+- [SAMTOOLS article](https://academic.oup.com/gigascience/article/10/2/giab008/6137722?login=false)
+- [SEQKIT article](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0163962)
+- [BBTools/BBmask article](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0185056)
+- [VT article](https://academic.oup.com/bioinformatics/article/31/13/2202/196142)
 - [FREEBAYES article](https://arxiv.org/abs/1207.3907)
-
+- [purge haplotigs article](https://bmcbioinformatics.biomedcentral.com/articles/10.1186/s12859-018-2485-7)
+- [BCFtools article](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3198575/)
 
 Repositories
+- [Trim Galore repository](https://github.com/FelixKrueger/TrimGalore)
+- [BWA repository](https://github.com/lh3/bwa)
+- [SAMTOOLS website](https://www.htslib.org/)
+- [SEQKIT repository](https://github.com/shenwei356/seqkit/releases)
+- [BBTools/BBmask website](https://jgi.doe.gov/data-and-tools/software-tools/bbtools/)
+- [VT repository](https://github.com/atks/vt)
 - [FREEBAYES repository](https://github.com/freebayes/freebayes)
-
+- [purge haplotigs repository](https://bitbucket.org/mroachawri/purge_haplotigs/src/master/)
+- [BCFTools repository](https://github.com/samtools/bcftools)
 
 Manuals and other resources
+- [SAMTOOLS manual](https://www.htslib.org/doc/#manual-pages)
+- [BCFTools manual](https://samtools.github.io/bcftools/bcftools.html)
+- [VT documentation](https://genome.sph.umich.edu/wiki/Vt)
 
 -------------------------------------------------------------------
+
+
+<!-- 
+VISUALISATION 
+
+- jbrowse - manage to open files 
+
+TRY (need X11)
+- https://github.com/kcleal/gw
+-->
+
+<!-- TODO 
+## Formated references
+
+biblio format 
+-->
