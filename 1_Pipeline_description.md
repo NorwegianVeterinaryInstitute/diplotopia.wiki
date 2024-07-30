@@ -46,7 +46,7 @@ Possible assemblies methods to test are:
 - contiguity and coverage genome (relative to a given reference genome) (QUAST)
 - completeness (BUSCO): it is possible to compare using markers from several lineages, eg. it no specific marker are developed for the lineage of interest, you can chose several lineages for the comparison, and see which will provide the most informative results for your assemblies.
 
-![COMPASS track overview](./COMPASS.svg.drawio.svg)
+![COMPASS track overview](./files/COMPASS.drawio.svg)
 
 #### Tools used in this track and references
 
