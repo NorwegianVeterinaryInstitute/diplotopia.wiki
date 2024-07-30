@@ -2,13 +2,13 @@ Documentation pipeline
 
 # DIPLOTOPIA Pipeline
 
-The development of this pipeline started out to be able to analyze Saprolegnia Parasitica data.
-And it will be continued as other needs arise.
+The development of this pipeline started out to be able to analyze _Saprolegnia Parasitica_ genetic data.
+The pipeline will (we hope) be further developped as other needs to study diploid organisms arise.
 
-The principle of the pipeline is to help obtaining
+The purpose of the current track implemented in the pipeline is to help and guide the steps leading to variant calling on a poplation of diploid organism  
 
-- the best assembly possible of an (diploid) organism you never worked on before. This means testing different assembly methods, to obtain the best possible assembly given the data at hand.
-- Using the best assembly to detect variants within a population of genomes from the same species.
+- do and determine what is the best assembly possible for a (diploid) organism you never worked with, previously (or not well studied). This means testing different assembly methods, to obtain the best possible assembly given the data at hand.
+- Choosing, cleaning and then using the best haploid assembly to detect variants within a population of genomes from the same species.
 
 To do so we have developped several tracks (workflows), some of which might have different options (sub-workflows) that can be activated or deactivated.
 
@@ -68,7 +68,8 @@ Manuals and other resources
 
 ### 3. FILTER_CONTIGS (STATUS: FUNCTIONAL)
 
-Optional track. **Filters out contigs/scaffolds from assemblies, when those are not detected as belonging to a "positive" filtering criteria (eg. organism of interest. Employed for removal of contaminated contigs from assemblies).**
+Optional track. **Filters out contigs/scaffolds from assemblies, when those are not detected as belonging to a "positive" filtering criteria (eg. organism of interest). Employed for removal of contaminated contigs from assemblies.**
+Main output: decontaminated asembly sequence
 
 ![FILTER_CONTIGS track overview](./files/FILTER_CONTIGS.drawio.svg)
 
@@ -106,13 +107,15 @@ This track aims to provide statistical information allowing to compare assemblie
 
 ![COMPASS track overview](./files/COMPASS.drawio.svg)
 
-The tracks provide statistical information about: 
+The tracks provide statistical information (main output) about: 
 - coverage (base coverage : deeph) (QUALIMAP) with results summarized with (MULITQC)
 - contiguity and coverage genome (relative to a given reference genome, which can be either one assembly you select or an external assembly, or both) (QUAST)
 - completeness (BUSCO): it is possible to use one or several sets of markers. 
 > Eg. if no specific marker are developed for the lineage that is your object of interest, you can chose to use markers from several lineages for the comparison, and see which will provide the most informative completness informaiton. 
 
 A summary table for completness (BUSCO) is generated using a R-quarto script (see diplotopia/bin/busco_summary.qmd) at the end of the track. 
+
+Note that it is also possible to run FILTER_CONTIGS track in COMPASS, this is for convenience during rerun, and when you are sure you have defined your filtering expression correctly. 
 
 <!-- TODO put this part as optional ! in the pipeline-->
 Eventual contamination of the assemblies is checked using a kmer approach (KRAKKEN2). Note that this information is purly indicative (and a deviation of normal KRAKEN2 usage). Moreover if the organism that you are interested in in NOT included in the kraken database that is used, this will most certainly report errorneous taxon content. 
@@ -129,7 +132,8 @@ References
 - [SAMTOOLS article](https://academic.oup.com/gigascience/article/10/2/giab008/6137722?login=false)
 - [MINIMAP article](https://academic.oup.com/bioinformatics/article/34/18/3094/4994778)
 - [BWA-MEM article](https://arxiv.org/abs/1303.3997)
-- [KRAKEN2]()
+- [KRAKEN2 article](https://genomebiology.biomedcentral.com/articles/10.1186/s13059-019-1891-0)
+
 Repositories
 
 - [QUAST repository](https://github.com/ablab/quast)
@@ -139,7 +143,9 @@ Repositories
 - [SAMTOOLS repository](https://github.com/samtools/samtools)
 - [MINIMAP repository](https://github.com/lh3/minimap2)
 - [BWA repository](https://github.com/lh3/bwa)
-- [KRAKEN2]()
+- [KRAKEN2 repository](https://github.com/DerrickWood/kraken2)
+
+<!-- TODO need to add pavian ? make a pavian like output -->
 
 Manuals and other resources
 
@@ -147,27 +153,44 @@ Manuals and other resources
 
 -------------------------------------------------------------------
 
-### 5. HAPLOPURGE (STATUS: FUNCTIONAL)
+### 5. HAPLOPURGE (STATUS: FUNCTIONAL) 
 
-Getting an "HaploSSembly", aka. an haploid assembly that is supposed to represent the haploid part of the genome of a diploid organism, better the assembly given as input. The purpose of this is an attempt to optain the best reference possible to call variants of a diploid organism. 
-<!-- Ensuring that an assembly correspond to an haploid version of the genome (STATUS: DEV) -->
-The process uses ... purge haplotigs (ref)
+**! Currently only for long reads**
 
+<!-- TODO  make it available for short reads (prioritized long reads because was was most likely used for obtaining good reference) -->
 
+The purpose of this track is to clean the chosen assembly to optain an haploid representation of the genome of a diploid organism. Ie, we aim to optain an haploid representation of the genome of a diploid organism. 
+This haploid representation (HaploSSembly) will then be used to call variants (or any other aim where it fits) of diploid organisms, allow allowing to determine the genotype at each haploid locus. 
+Main output: HaploSSembly (Haploid Assembly)
 
-This track is developed to transform or ensure that an newly assembled genome from a diploid organism (or an organism with an highly repetitive genome) is represented by an haploid assembly of the genome. This is a step to prepare and ensure
-that only an haploid representation of a genome will be retained and used as reference for variant calling.
+The original assembly, provided as input, is inspected for eventual chimera/missassembly contigs, junk (potential low copy number contaminants), repeats and haplotigs using [purge haplotigs]((https://bmcbioinformatics.biomedcentral.com/articles/10.1186/s12859-018-2485-7)) software. 
+<!-- TODO re-read paper: define better  --> 
 
-We employ the software [purge haplotigs article](https://bmcbioinformatics.biomedcentral.com/articles/10.1186/s12859-018-2485-7) , [purge haplotigs repository](https://bitbucket.org/mroachawri/purge_haplotigs/src/master/) for this purpose. First, reads are mapped to the (decontaminated) assembly, to identify regions that are likely to be haploid, vs diploid and/or repetitive. Non haploid regions are then discarded from the original assembly.
-
-NB: it also allow, by examining the difference to the completeness and size of the assembly previously obtained, to evaluate how many alleles were assembled separately <!-- cam provide an idea of polymorphism ?  THINK -->
 
 ![HAPLOPURGE track overview](./files/HAPLOPURGE.drawio.svg)
 
-#### Tools used in this track and references
+First, reads are mapped (using MINIMAP) to the (decontaminated) assembly <!-- if you provide it as input - should be -->. Purge Haplotigs software allows to draw an histogram that allows to evaluate the coverage of the haploid and diploid parts of the genome, which allows to determine three coverage thresholds low, mid (between the haploid and diploid pics) and high that Purge Haploitigs software will further used to attemps to classify contigs as haploid VS diploid, poliploid (eg. small repeats) or chimeric/artificial contigs, this on the basis of the proportion of haploid and diploid coverage for each contig. 
+<!-- TODO understand better and recheck info, and reformulate -->
+
+Based on this classification, haplotigs and other ambiguous contigs are discared from the original input assembly.
+
+<!-- TODO  : THINK 
+NB: it also allow, by examining the difference to the completeness and size of the assembly previously obtained, to evaluate how many alleles were assembled separately 
+- would be an estimate
+- eg can have chimeaa / remove the complete version instead of incomplete version of a gene ? 
+? could it be used to provide a general idea of polymorphism at the level it was given before for sapro ? hein ... brrr 
+-->
+
 
 References
+
+- [purge haplotigs article](https://bmcbioinformatics.biomedcentral.com/articles/10.1186/s12859-018-2485-7) 
+- [MINIMAP article](https://academic.oup.com/bioinformatics/article/34/18/3094/4994778)
+
 Repositories
+- [purge haplotigs repository](https://bitbucket.org/mroachawri/purge_haplotigs/src/master/) 
+- [MINIMAP repository](https://github.com/lh3/minimap2)
+
 Manuals and other resources
 
 -------------------------------------------------------------------
