@@ -63,27 +63,34 @@ Repositories
 Manuals and other resources
 
 -->
+
 -------------------------------------------------------------------
 
 ### 3. FILTER_CONTIGS (STATUS: FUNCTIONAL)
 
-Optional track. **Filters out contigs/scaffolds from assemblies, when those are not detected as belonging to a "positive" filtering criteria (eg. organism of interest, employed for removal of contaminated contigs from assemblies).**
+Optional track. **Filters out contigs/scaffolds from assemblies, when those are not detected as belonging to a "positive" filtering criteria (eg. organism of interest. Employed for removal of contaminated contigs from assemblies).**
 
-This track uses [seqkit]() software to split assemblies into the set of contigs for each contig, allowing high parallelization of the [blastn] taxonomical comparison for each contig. Blastn is used to detect a maximum of 5 matches and to provide the taxonomical identification of those matches.
+![FILTER_CONTIGS track overview](./files/FILTER_CONTIGS.drawio.svg)
 
-The blast taxonomical results are then collated and used to filter out likely contaminant contig using the R-quarto script `diplotopia/bin/contigs_taxo_overview_filter.qmd`. By filtering out contigs that do not correspond to a positive filter expression, which is a flexible expression provided by the user. We ensured that a flexible expression could be provided: eg. composed of several taxonomic rank, ensuring that we can fine tune the filtering step to obtain a "decontaminated" assembly.
+This track uses [seqkit](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0163962) software to split assemblies into the set of contigs for each sample, allowing high parallelization of the [blastn] taxonomical comparison of each contig. 
+Blastn is used to detect a maximum of 5 matches and to provide the taxonomical identification of those matches.
 
+The blastn taxonomical results are then collated and used to filter out likely contaminant contig using the R-quarto script `diplotopia/bin/contigs_taxo_overview_filter.qmd`. 
+
+A "positive filter" expression (rlang) is provided by the user. Any taxonomy that is not reflected within the positive filter will be considered as contaminant. We aimed to make the choice of this expression as flexible as possible. It is eg. possible to use an expression composed of several taxonomic ranks, ensuring that we can fine tune the filtering step to obtain a "decontaminated" assembly.
+
+<!-- TODO check how the expression is build -->
 See [Filtering_contigs.md](./Filtering_contigs.md) for more details about the filtering process strategy.
 
-Note that a local blast database must have been pre-downloaded before using this track (no internet query). Please see [NCBI here for download](https://ftp.ncbi.nlm.nih.gov/blast/db/)
-
-#### Tools used in this track and references
+See also [Installation##Obtain_necessary_external databases], as this track require database/files to be pre-downloaded.
 
 References
 - [SEQKIT article](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0163962)
 - [BLAST article](https://pubmed.ncbi.nlm.nih.gov/20003500/) <!-- this is the tool, where is the science ? -->
 - [R](https://cran.r-project.org/)
-- Packages used in R - ==See ??== <!-- session info -->
+- [Quarto](https://quarto.org/)
+
+ <!-- TODO session info / packages used in R script -->
 
 Repositories
 - [SEQKIT repository](https://github.com/shenwei356/seqkit/releases)
@@ -93,19 +100,25 @@ Manuals and other resources
 
 -------------------------------------------------------------------
 
-### 4. COMPASS: Comparing assemblies (STATUS: FUNCTIONAL)
+### 4. COMPASS: Comparing assemblies (STATUS: FUNCTIONAL) 
 
-- coverage (base coverage : deep) (QUALIMAP) with results summarized with (MULITQC)
-- contiguity and coverage genome (relative to a given reference genome) (QUAST)
-- completeness (BUSCO): it is possible to compare using markers from several lineages, eg. it no specific marker are developed for the lineage of interest, you can chose several lineages for the comparison, and see which will provide the most informative results for your assemblies.
-
-BUSCO summary table to compare assemblies is done using a R-quarto script (see diplotopia/bin/busco_summary.qmd). 
-
-
+This track aims to provide statistical information allowing to compare assemblies, in order to be able to make informed choice about which assembly you will use for the rest of your analyses, this depending of your purpose / criteria. 
 
 ![COMPASS track overview](./files/COMPASS.drawio.svg)
 
-#### Tools used in this track and references
+The tracks provide statistical information about: 
+- coverage (base coverage : deeph) (QUALIMAP) with results summarized with (MULITQC)
+- contiguity and coverage genome (relative to a given reference genome, which can be either one assembly you select or an external assembly, or both) (QUAST)
+- completeness (BUSCO): it is possible to use one or several sets of markers. 
+> Eg. if no specific marker are developed for the lineage that is your object of interest, you can chose to use markers from several lineages for the comparison, and see which will provide the most informative completness informaiton. 
+
+A summary table for completness (BUSCO) is generated using a R-quarto script (see diplotopia/bin/busco_summary.qmd) at the end of the track. 
+
+<!-- TODO put this part as optional ! in the pipeline-->
+Eventual contamination of the assemblies is checked using a kmer approach (KRAKKEN2). Note that this information is purly indicative (and a deviation of normal KRAKEN2 usage). Moreover if the organism that you are interested in in NOT included in the kraken database that is used, this will most certainly report errorneous taxon content. 
+
+See also [Installation##Obtain_necessary_external databases], as this track require a kraken database to be either downloaded or created specifically for your analysis. 
+<!-- TODO check that the infor is available and correct here -->
 
 References
 
@@ -115,7 +128,8 @@ References
 - [MULTIQC article](https://academic.oup.com/bioinformatics/article/32/19/3047/2196507)
 - [SAMTOOLS article](https://academic.oup.com/gigascience/article/10/2/giab008/6137722?login=false)
 - [MINIMAP article](https://academic.oup.com/bioinformatics/article/34/18/3094/4994778)
-
+- [BWA-MEM article](https://arxiv.org/abs/1303.3997)
+- [KRAKEN2]()
 Repositories
 
 - [QUAST repository](https://github.com/ablab/quast)
@@ -124,6 +138,8 @@ Repositories
 - [MULTIQC repository](https://github.com/MultiQC/MultiQC)
 - [SAMTOOLS repository](https://github.com/samtools/samtools)
 - [MINIMAP repository](https://github.com/lh3/minimap2)
+- [BWA repository](https://github.com/lh3/bwa)
+- [KRAKEN2]()
 
 Manuals and other resources
 
@@ -153,6 +169,7 @@ NB: it also allow, by examining the difference to the completeness and size of t
 References
 Repositories
 Manuals and other resources
+
 -------------------------------------------------------------------
 
 ### 6. VARWRRUM: Variants At Regions Where Reference Reads Uniquely Map (STATUS: FUNCTIONAL)
@@ -188,4 +205,5 @@ Repositories
 
 
 Manuals and other resources
+
 -------------------------------------------------------------------
