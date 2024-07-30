@@ -84,7 +84,7 @@ The blastn taxonomical results are then collated and used to filter out likely c
 A "positive filter" expression (rlang) is provided by the user. Any taxonomy that is not reflected within the positive filter will be considered as contaminant. We aimed to make the choice of this expression as flexible as possible. It is eg. possible to use an expression composed of several taxonomic ranks, ensuring that we can fine tune the filtering step to obtain a "decontaminated" assembly.
 
 <!-- TODO check how the expression is build -->
-See [Filtering contigs explanations](./Filtering_contigs.md) for more details about the filtering process strategy.
+See [Filtering contigs explanations](./Filtering_contigs) for more details about the filtering process strategy.
 
 See also [Installation##Obtain_necessary_external databases], as this track require database/files to be pre-downloaded.
 
@@ -190,7 +190,7 @@ NB: it also allow, by examining the difference to the completeness and size of t
 ? could it be used to provide a general idea of polymorphism at the level it was given before for sapro ? hein ... brrr 
 -->
 
-See also [HAPLOPURGE choices](./explanations/Haplopurge_choices.md)
+See also [HAPLOPURGE choices](./Haplopurge_choices)
 
 References
 
@@ -215,7 +215,7 @@ Main output: normalised vcf file
 ![VARWRRUM track overview](./files/VARWRRUM.drawio.svg)
 
 
-The detailed track descriptions is provided [here](./explanations/VARWRRUM_choices.md). 
+The detailed track descriptions is provided [here](./VARWRRUM_choices). 
 In short, the reference is softmasked, at least for low complexity regions, 
 <!-- TODO implement rest ? --> 
 the reads of each sample (diploid) <!-- TODO remove the polyploid option or keep as is ? --> 
