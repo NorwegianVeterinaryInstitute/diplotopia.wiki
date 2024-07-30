@@ -2,8 +2,6 @@ Documentation pipeline
 
 # DIPLOTOPIA Pipeline
 
-## Usage
-
 The development of this pipeline started out to be able to analyze Saprolegnia Parasitica data.
 And it will be continued as other needs arise.
 
@@ -31,7 +29,15 @@ See also:
 
 ### 1. PURELY_RAW: Cleaning raw reads from eventual contaminants (STATUS: DEV)
 
-<!-- Description -->
+<!-- Description 
+
+#### Tools used in this track and references
+
+References
+Repositories
+Manuals and other resources
+
+-->
 
 ### 2. TRYSSEMBLY: Testing different assembly methods (STATUS: DEV)
 
@@ -40,11 +46,54 @@ Possible assemblies methods to test are:
 - NECAT : from NECAT assembler specialized for long reads (nanopore), [NECAT ARTICLE](https://www.nature.com/articles/s41467-020-20236-7) and [NECAT TOOL repository](https://github.com/xiaochuanle/NECAT)
 - MASURCA : from MASURCA genome assembler, an hybrid assembler, [MASURCA FIRST ARTICLE](https://academic.oup.com/bioinformatics/article/29/21/2669/195975), [MASURCA HYBRID ARTICLE](https://genome.cshlp.org/content/27/5/787) and [MASURCA TOOL repository](https://github.com/alekseyzimin/masurca)
 
-### 3. COMPASS: Comparing assemblies (STATUS: FUNCTIONAL)
+<!-- Description 
+
+#### Tools used in this track and references
+
+References
+Repositories
+Manuals and other resources
+
+-->
+-------------------------------------------------------------------
+
+### 3. FILTER_CONTIGS (STATUS: FUNCTIONAL)
+
+Optional track. **Filters out contigs/scaffolds from assemblies, when those are not detected as belonging to a "positive" filtering criteria (eg. organism of interest, employed for removal of contaminated contigs from assemblies).**
+
+This track uses [seqkit]() software to split assemblies into the set of contigs for each contig, allowing high parallelization of the [blastn] taxonomical comparison for each contig. Blastn is used to detect a maximum of 5 matches and to provide the taxonomical identification of those matches.
+
+The blast taxonomical results are then collated and used to filter out likely contaminant contig using the R-quarto script `diplotopia/bin/contigs_taxo_overview_filter.qmd`. By filtering out contigs that do not correspond to a positive filter expression, which is a flexible expression provided by the user. We ensured that a flexible expression could be provided: eg. composed of several taxonomic rank, ensuring that we can fine tune the filtering step to obtain a "decontaminated" assembly.
+
+See [Filtering_contigs.md](./Filtering_contigs.md) for more details about the filtering process strategy.
+
+Note that a local blast database must have been pre-downloaded before using this track (no internet query). Please see [NCBI here for download](https://ftp.ncbi.nlm.nih.gov/blast/db/)
+
+#### Tools used in this track and references
+
+References
+- [SEQKIT article](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0163962)
+- [BLAST article](https://pubmed.ncbi.nlm.nih.gov/20003500/) <!-- this is the tool, where is the science ? -->
+- [R](https://cran.r-project.org/)
+- Packages used in R - ==See ??== <!-- session info -->
+
+Repositories
+- [SEQKIT repository](https://github.com/shenwei356/seqkit/releases)
+
+Manuals and other resources
+- [NCBI Blast help](https://blast.ncbi.nlm.nih.gov/doc/blast-help/)
+
+-------------------------------------------------------------------
+
+### 4. COMPASS: Comparing assemblies (STATUS: FUNCTIONAL)
 
 - coverage (base coverage : deep) (QUALIMAP) with results summarized with (MULITQC)
 - contiguity and coverage genome (relative to a given reference genome) (QUAST)
 - completeness (BUSCO): it is possible to compare using markers from several lineages, eg. it no specific marker are developed for the lineage of interest, you can chose several lineages for the comparison, and see which will provide the most informative results for your assemblies.
+
+BUSCO summary table to compare assemblies is done using a R-quarto script (see diplotopia/bin/busco_summary.qmd). 
+
+
 
 ![COMPASS track overview](./files/COMPASS.drawio.svg)
 
@@ -68,41 +117,19 @@ Repositories
 - [SAMTOOLS repository](https://github.com/samtools/samtools)
 - [MINIMAP repository](https://github.com/lh3/minimap2)
 
-Manuals and other resources:
+Manuals and other resources
 
 - [BUSCO manual](https://busco.ezlab.org/busco_userguide.html#installation-with-docker)
 
-### 4. FILTER_CONTIGS (STATUS: FUNCTIONAL - need to be moved)
+-------------------------------------------------------------------
 
-**Filters out contigs/scaffolds from assemblies, when those are not detected as belonging to a "positive" filtering criteria (eg. organism of interest).**
+### 5. HAPLOPURGE (STATUS: FUNCTIONAL)
 
-This track uses [seqkit]() software to split assemblies into the set of contigs for each contig, allowing high parallelization of the [blastn] taxonomical comparison for each contig. Blastn is used to detect a maximum of 5 matches and to provide the taxonomical identification of those matches.
+Getting an "HaploSSembly", aka. an haploid assembly that is supposed to represent the haploid part of the genome of a diploid organism, better the assembly given as input. The purpose of this is an attempt to optain the best reference possible to call variants of a diploid organism. 
+<!-- Ensuring that an assembly correspond to an haploid version of the genome (STATUS: DEV) -->
+The process uses ... purge haplotigs (ref)
 
-The blast taxonomical results are then collated and used to filter out likely contaminant contig using the R-quarto script `contigs_taxo_overview_filter.qmd`. By filtering out contigs that do not correspond to a positive filter expression, which is a flexible expression provided by the user. We ensured that a flexible expression could be provided: eg. composed of several taxonomic rank, ensuring that we can fine tune the filtering step to obtain a "decontaminated" assembly.
 
-See [Filtering_contigs.md](./Filtering_contigs.md) for more details about the filtering process strategy.
-
-Note that a local blast database must have been pre-downloaded before using this track (no internet query). Please see [NCBI here for download](https://ftp.ncbi.nlm.nih.gov/blast/db/)
-
-#### Tools used in this track and references
-
-References
-
-- [SEQKIT article](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0163962)
-- [BLAST article](https://pubmed.ncbi.nlm.nih.gov/20003500/) <!-- this is the tool, where is the science ? -->
-- [R](https://cran.r-project.org/)
-- Packages used in R - ==See ??== <!-- session info -->
-
-Repositories
-
-- [SEQKIT repository](https://github.com/shenwei356/seqkit/releases)
-
-Manuals and other resources:
-[NCBI Blast help](https://blast.ncbi.nlm.nih.gov/doc/blast-help/)
-
-### 5. HAPLOPURGE: Ensuring that an assembly correspond to an haploid version of the genome (STATUS: DEV)
-
-STATUS: mapping long reads only for now
 
 This track is developed to transform or ensure that an newly assembled genome from a diploid organism (or an organism with an highly repetitive genome) is represented by an haploid assembly of the genome. This is a step to prepare and ensure
 that only an haploid representation of a genome will be retained and used as reference for variant calling.
@@ -111,11 +138,20 @@ We employ the software [purge haplotigs article](https://bmcbioinformatics.biome
 
 NB: it also allow, by examining the difference to the completeness and size of the assembly previously obtained, to evaluate how many alleles were assembled separately <!-- cam provide an idea of polymorphism ?  THINK -->
 
-### 6. VARWRRUM: Variants At Regions Where Reference Reads Uniquely Map
+![HAPLOPURGE track overview](./files/HAPLOPURGE.drawio.svg)
 
+#### Tools used in this track and references
 
+References
+Repositories
+Manuals and other resources
+-------------------------------------------------------------------
 
+### 6. VARWRRUM: Variants At Regions Where Reference Reads Uniquely Map (STATUS: FUNCTIONAL)
 
+This track prepares the samples for and does statistical variant calling (FreeBayes), and post calling filtering and normalisation of called variants; this for each sample individually but also for all samples as a population. 
+
+<-- need to give some explanations --> 
 - option : using a reference from HAPOPURGE track -> aim : Variant calling on an haploid genome (STATUS: DEV)
 
 The variant calling is done by the program FREEBAYES, this posterior to a read mapping mapping step
@@ -130,10 +166,18 @@ Freebayes output VCF 4.1:
 - phred and probability of not being polymorphic (or formula)
 ![insert graph here]()
 
-References:
 
+
+
+#### Tools used in this track and references
+
+References
 - [FREEBAYES article](https://arxiv.org/abs/1207.3907)
 
-Repositories:
 
+Repositories
 - [FREEBAYES repository](https://github.com/freebayes/freebayes)
+
+
+Manuals and other resources
+-------------------------------------------------------------------
