@@ -28,7 +28,7 @@ See also:
 - Details workflow, subworkflow and modules ![pipeline_workflows.drawio](saprogit/pipeline_workflows.drawio) <!-- set link to file -->
 
 ### 1. PURELY_RAW: Cleaning raw reads from eventual contaminants (STATUS: DEV)
-
+Pre-assembly. Detection and filtering out (optional) of contaminated reads, prior to assembly. 
 <!-- Description 
 
 #### Tools used in this track and references
@@ -41,7 +41,15 @@ Manuals and other resources
 
 ### 2. TRYSSEMBLY: Testing different assembly methods (STATUS: DEV)
 
-Possible assemblies methods to test are:
+As per today, assemblies are a model of an organisms' genome, not the truth! 
+Testing different assemblies methods (or assemblers) might serve your purpose. Indeed, some assemblers will perform better with some organisms, while some better is other organisms. Moreover, depending on what is the ultimate goal for you to do an assembly (eg. syntheny comparison of organisms belonging to the same species, copy number variation, variant calling ....) then some methods might serve your ultimate goal better than others. 
+
+As it is difficult to predict what will work best (at least for me), then it might be usefull to try different methods rapidely. Here is a track that aims to give you some assembly options. 
+
+(Note that this track is expected to growth .... when the need arise). 
+
+Currently the methods we are using here are: 
+
 
 - NECAT : from NECAT assembler specialized for long reads (nanopore), [NECAT ARTICLE](https://www.nature.com/articles/s41467-020-20236-7) and [NECAT TOOL repository](https://github.com/xiaochuanle/NECAT)
 - MASURCA : from MASURCA genome assembler, an hybrid assembler, [MASURCA FIRST ARTICLE](https://academic.oup.com/bioinformatics/article/29/21/2669/195975), [MASURCA HYBRID ARTICLE](https://genome.cshlp.org/content/27/5/787) and [MASURCA TOOL repository](https://github.com/alekseyzimin/masurca)
