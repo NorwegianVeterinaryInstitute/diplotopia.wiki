@@ -5,19 +5,14 @@
 By track 
 
 ##  FILTER_CONTIGS
-- [Filtering_contigs](./explanations/Filtering_contigs.md)
+- [Filtering contigs](./explanations/Filtering_contigs.md)
 
 
 ## HAPLOPURGE 
 
-- [Haplopurge_choices](./explanations/Haplopurge_choices.md)
+- [Running purge haplotigs](./explanations/Haplopurge_choices.md)
 
 ## VARWRRUMM
 
-- [VARWRRUM_choices](./explanations/VARWRRUM_choices.md)
-
-
-
-
-
+- [Variant calling preparation and actually variant calling and filtering](./explanations/VARWRRUM_choices.md)
 
