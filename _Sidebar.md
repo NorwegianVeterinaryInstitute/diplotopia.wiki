@@ -4,7 +4,7 @@
 - [1. Description](./1_Pipeline_description)
 - [2. Installation](./2_Installation)
 - [3. How to run](./3_How_to_Run)
-- [4. Reasoning back choices in the pipeline](./4_Choices.md)
+- [4. Reasoning back choices in the pipeline](./4_Choices)
 
 
 ## Additional 
