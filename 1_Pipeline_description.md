@@ -12,24 +12,25 @@ The purpose of the current track implemented in the pipeline is to help and guid
 
 To do so we have developped several tracks (workflows), some of which might have different options (sub-workflows) that can be activated or deactivated.
 
-## Available Tracks (and status)
+## Pipeline status 
 
-- Track ? subworflows to detect and remove eventual contaminants from the data:
-  - from raw reads: for short and long reads, **PURELY_RAW (TODO)**
-  - from assemblies: TRACK XX (TODO) **FILTER_CONTIGS**
-- Track where you can launch different assemblies from the same raw data : **TRYSSEMBLY** (Not functional generally yet: to finish assemble)
-- Assembly comparison : evaluation to guide choice of which assembly to use for further analyses: **COMPASS** which includes coverage, contiguity and missassemblies and completness evaluation <!-- could further add after syntheny or other stuff, and better summaries-->
-- Retaining the haploid part of an assembly: **HAPLOPURGE** allows to ensure that only one haploid genome is retained for variant calling (recommended to run COMPASS after if your purpose is done for variant calling)
-- variant calling on an haploid genome, Variants At Regions Where Reference Reads Uniquely Map, approach developped for Saprolegnia : **VARWRRUM** (Not functional generally yet: to finish variant calling)
+Under development. 
+
+You will find bellow a "short" description of each track and the development status
 
 See also:
 
-- General recommended workflow of the pipeline ![DIPLOTOPIA overview](./DIPLOTOPIA_overview.drawio) <!-- set link to file --
-- Details workflow, subworkflow and modules ![pipeline_workflows.drawio](saprogit/pipeline_workflows.drawio) <!-- set link to file -->
+General recommended workflow of the pipeline ![DIPLOTOPIA overview](./files/pipeline_overview.drawio.svg) 
+for variant calling of diploid organisms. 
 
 ### 1. PURELY_RAW: Cleaning raw reads from eventual contaminants (STATUS: DEV)
-Pre-assembly. Detection and filtering out (optional) of contaminated reads, prior to assembly. 
+
+**Pre-assembly. Detection and filtering out (optional) of contaminated reads, prior to assembly.**
 <!-- Description 
+
+
+- [ ] raw reads nanopore ? -> Thomas track integration ? 
+- [ ] raw reads illumina ?`
 
 #### Tools used in this track and references
 
@@ -40,6 +41,8 @@ Manuals and other resources
 -->
 
 ### 2. TRYSSEMBLY: Testing different assembly methods (STATUS: DEV)
+
+**Trial of different assemblers to obtain a suitable assembly for your purposes.**
 
 As per today, assemblies are a model of an organisms' genome, not the truth! 
 Testing different assemblies methods (or assemblers) might serve your purpose. Indeed, some assemblers will perform better with some organisms, while some better is other organisms. Moreover, depending on what is the ultimate goal for you to do an assembly (eg. syntheny comparison of organisms belonging to the same species, copy number variation, variant calling ....) then some methods might serve your ultimate goal better than others. 
@@ -103,15 +106,19 @@ Manuals and other resources
 
 ### 4. COMPASS: Comparing assemblies (STATUS: FUNCTIONAL) 
 
+**Assembly comparison and evaluation - a guide to choice which assembly to use for further analyses**
+
 This track aims to provide statistical information allowing to compare assemblies, in order to be able to make informed choice about which assembly you will use for the rest of your analyses, this depending of your purpose / criteria. 
 
 ![COMPASS track overview](./files/COMPASS.drawio.svg)
 
 The tracks provide statistical information (main output) about: 
 - coverage (base coverage : deeph) (QUALIMAP) with results summarized with (MULITQC)
-- contiguity and coverage genome (relative to a given reference genome, which can be either one assembly you select or an external assembly, or both) (QUAST)
+- contiguity and coverage genome (relative to a given reference genome, which can be either one assembly you select or an external assembly, or both) - In some cases it can detect missassemblies, dependent of the reference genome used (QUAST)
 - completeness (BUSCO): it is possible to use one or several sets of markers. 
 > Eg. if no specific marker are developed for the lineage that is your object of interest, you can chose to use markers from several lineages for the comparison, and see which will provide the most informative completness informaiton. 
+
+<!-- TODO : other things that should be added ? -->
 
 A summary table for completness (BUSCO) is generated using a R-quarto script (see diplotopia/bin/busco_summary.qmd) at the end of the track. 
 
@@ -155,7 +162,9 @@ Manuals and other resources
 
 ### 5. HAPLOPURGE (STATUS: FUNCTIONAL) 
 
-**! Currently only for long reads**
+**From assembly to haploid assembly - retaining the haploid genome for variant calling**
+
+! Currently only for long reads
 
 <!-- TODO  make it available for short reads (prioritized long reads because was was most likely used for obtaining good reference) -->
 
@@ -185,11 +194,11 @@ See also [HAPLOPURGE choices](./explanations/Haplopurge_choices.md)
 
 References
 
-- [purge haplotigs article](https://bmcbioinformatics.biomedcentral.com/articles/10.1186/s12859-018-2485-7) 
+- [Purge haplotigs article](https://bmcbioinformatics.biomedcentral.com/articles/10.1186/s12859-018-2485-7) 
 - [MINIMAP article](https://academic.oup.com/bioinformatics/article/34/18/3094/4994778)
 
 Repositories
-- [purge haplotigs repository](https://bitbucket.org/mroachawri/purge_haplotigs/src/master/) 
+- [Purge haplotigs repository](https://bitbucket.org/mroachawri/purge_haplotigs/src/master/) 
 - [MINIMAP repository](https://github.com/lh3/minimap2)
  
 Manuals and other resources
@@ -197,6 +206,8 @@ Manuals and other resources
 -------------------------------------------------------------------
 
 ### 6. VARWRRUM: Variants At Regions Where Reference Reads Uniquely Map (STATUS: FUNCTIONAL)
+
+**Variant calling - halpoid reference, diploid genome.**
 
 This track prepares the reference (an HaploSSembly / haploid genome assembly) and samples for variant calling. Then it does statistical variant calling (using FreeBayes software), does variant filtering and variant normalisation of called variants; this for each sample individually but also for all samples considered as a single population.  
 Main output: normalised vcf file
@@ -250,6 +261,35 @@ Manuals and other resources
 
 -------------------------------------------------------------------
 
+<!-- 
+TODO 
+
+See if can find a way to annotate - even if too different - for diploid / by similarity or 
+I need to explore what could be done for Sapro 
+
+### 7. ANNOTATION 
+- haploSSembly
+- Variants then ... annotation effect ? 
+
+--> 
+-------------------------------------------------------------------
+
+<!-- 
+TODO URGENT
+
+Determinant pathogenecity 
+- repeats 
+  - copy nb variation ? 
+  - pattern / type classification (homology?)
+
+- snps 
+  - gwas like with unitigs ? phasing possible hum ...
+
+
+-->
+
+-------------------------------------------------------------------
+
 
 <!-- 
 VISUALISATION 
@@ -260,8 +300,43 @@ TRY (need X11)
 - https://github.com/kcleal/gw
 -->
 
-<!-- TODO 
-## Formated references
+## References
+<!-- reference so far 2024-07-30  -->
 
-biblio format 
--->
+
+Bushnell, Brian, Jonathan Rood, and Esther Singer. “BBMerge – Accurate Paired Shotgun Read Merging via Overlap.” PLOS ONE 12, no. 10 (October 26, 2017): e0185056. https://doi.org/10.1371/journal.pone.0185056.
+
+Camacho, Christiam, George Coulouris, Vahram Avagyan, Ning Ma, Jason Papadopoulos, Kevin Bealer, and Thomas L. Madden. “BLAST+: Architecture and Applications.” BMC Bioinformatics 10 (December 15, 2009): 421. https://doi.org/10.1186/1471-2105-10-421.
+
+Danecek, Petr, James K Bonfield, Jennifer Liddle, John Marshall, Valeriu Ohan, Martin O Pollard, Andrew Whitwham, et al. “Twelve Years of SAMtools and BCFtools.” GigaScience 10, no. 2 (February 1, 2021): giab008. https://doi.org/10.1093/gigascience/giab008.
+
+Ewels, Philip, Måns Magnusson, Sverker Lundin, and Max Käller. “MultiQC: Summarize Analysis Results for Multiple Tools and Samples in a Single Report.” Bioinformatics 32, no. 19 (October 1, 2016): 3047–48. https://doi.org/10.1093/bioinformatics/btw354.
+
+García-Alcalde, Fernando, Konstantin Okonechnikov, José Carbonell, Luis M. Cruz, Stefan Götz, Sonia Tarazona, Joaquín Dopazo, Thomas F. Meyer, and Ana Conesa. “Qualimap: Evaluating next-Generation Sequencing Alignment Data.” Bioinformatics 28, no. 20 (October 15, 2012): 2678–79. https://doi.org/10.1093/bioinformatics/bts503.
+
+Gurevich, Alexey, Vladislav Saveliev, Nikolay Vyahhi, and Glenn Tesler. “QUAST: Quality Assessment Tool for Genome Assemblies.” Bioinformatics 29, no. 8 (April 15, 2013): 1072–75. https://doi.org/10.1093/bioinformatics/btt086.
+
+Krueger, Felix, Frankie James, Phil Ewels, Ebrahim Afyounian, and Benjamin Schuster-Boeckler. “FelixKrueger/TrimGalore: 
+V0.6.7 - DOI via Zenodo.” Zenodo, July 23, 2021. https://doi.org/10.5281/zenodo.5127899.
+
+Li, Heng. “A Statistical Framework for SNP Calling, Mutation Discovery, Association Mapping and Population Genetical Parameter Estimation from Sequencing Data.” Bioinformatics 27, no. 21 (November 1, 2011): 2987–93. https://doi.org/10.1093/bioinformatics/btr509.
+
+“Aligning Sequence Reads, Clone Sequences and Assembly Contigs with BWA-MEM.” arXiv, May 26, 2013. https://doi.org/10.48550/arXiv.1303.3997.
+
+“Minimap2: Pairwise Alignment for Nucleotide Sequences.” Bioinformatics 34, no. 18 (September 15, 2018): 3094–3100. https://doi.org/10.1093/bioinformatics/bty191.
+
+Quarto. “Quarto.” Accessed July 30, 2024. https://quarto.org/.
+
+“R Core Team (2024). R: A Language and Environment for Statistical Computing. R Foundation for Statistical Computing, Vienna, Austria. URL Https://Www.R-Project.Org/,” n.d.
+
+Roach, Michael J., Simon A. Schmidt, and Anthony R. Borneman. “Purge Haplotigs: Allelic Contig Reassignment for Third-Gen Diploid Genome Assemblies.” BMC Bioinformatics 19, no. 1 (November 29, 2018): 460. https://doi.org/10.1186/s12859-018-2485-7.
+
+Shen, Wei, Shuai Le, Yan Li, and Fuquan Hu. “SeqKit: A Cross-Platform and Ultrafast Toolkit for FASTA/Q File Manipulation.” PLOS ONE 11, no. 10 (October 5, 2016): e0163962. https://doi.org/10.1371/journal.pone.0163962.
+
+“SeqKit: A Cross-Platform and Ultrafast Toolkit for FASTA/Q File Manipulation.” PLOS ONE 11, no. 10 (October 5, 2016): e0163962. https://doi.org/10.1371/journal.pone.0163962.
+
+Simão, Felipe A., Robert M. Waterhouse, Panagiotis Ioannidis, Evgenia V. Kriventseva, and Evgeny M. Zdobnov. “BUSCO: Assessing Genome Assembly and Annotation Completeness with Single-Copy Orthologs.” Bioinformatics 31, no. 19 (October 1, 2015): 3210–12. https://doi.org/10.1093/bioinformatics/btv351.
+
+Tan, Adrian, Gonçalo R. Abecasis, and Hyun Min Kang. “Unified Representation of Genetic Variants.” Bioinformatics 31, no. 13 (July 1, 2015): 2202–4. https://doi.org/10.1093/bioinformatics/btv112.
+
+Wood, Derrick E., Jennifer Lu, and Ben Langmead. “Improved Metagenomic Analysis with Kraken 2.” Genome Biology 20, no. 1 (November 28, 2019): 257. https://doi.org/10.1186/s13059-019-1891-0.
