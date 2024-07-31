@@ -69,9 +69,11 @@ Create a configuration file to run on your system, using a template in ./config
 ## Configuration of your bashrc for nextflow
 
 As per today, this pipeline will only run with containers. 
-You will need some configuration of paths nextflow will use to cache and store those containers, according to your system.
+You will need some configuration of paths nextflow will use to cache and store those containers, according to your system. This is related to nextflow usage, and not to diplotopia specifically.
 
-**NB: Please see here for the specific instructions for [SAGA users](./SAGA_USERS_instructions)**
+Please have a look at nextflow documentation to configure containers. 
+
+**NB: SAGA users, please look [HERE](./SAGA_USERS_instructions), to configure your system (.bashrc) ready to use nexflow**
 
 
 

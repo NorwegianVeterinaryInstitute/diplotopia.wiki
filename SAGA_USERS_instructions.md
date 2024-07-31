@@ -6,7 +6,14 @@ We use aptainer on saga with containers.
 Nextflow manage the download of the containers that are employed by diplotopia pipeline for you. 
 You will need to had at least the 4
 
+If this has been done previously, please control the that the information is correct. 
 
+```bash
+cd ~
+nano .bashrc
+```
+
+You should have those lines in .bashrc
 ```bash 
 # NF environment variables
 # This is required for nf-core pipelines (as well add it now)
