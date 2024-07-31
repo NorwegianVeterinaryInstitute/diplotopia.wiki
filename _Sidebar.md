@@ -6,6 +6,8 @@
 - [3. How to run](./3_How_to_Run)
 - [4. Reasoning back choices in the pipeline](./4_Choices)
 
+## SAGA USERS 
+Please see [here](./SAGA_USERS_instructions) for specific instructions about configuration 
 
 ## Additional 
 

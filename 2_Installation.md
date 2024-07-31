@@ -50,17 +50,33 @@ ASK THOMAS
 
 ## Busco (COMPASS track)
 
-<!-- quast busco - I think removed that part only do quast as busco is separate
-check
-quast-download-gridss
-quast-download-silva
-quast-download-busco
-```
--->
 Please refer to [BUSCO documentation](https://busco.ezlab.org/busco_userguide.html#download-and-automated-update) for downloading the lineage markers sets that you will want to work with, and provide the path of the `busco_downloads` directory (that is created at download by BUSCO) to the parameter `busco_download_path` in nextflow.config.
 
 
+<!-- QUAST
+Note quast can include several checks on other database, find genes osv
+But I removed that, was too long and heavy, and not so usefull when 
+working with species we do not know what is expected. 
+
+See later if want to implement a more complete option or not
+-->
+
 ## Configuration on your system 
+
+Clone the diplotopia repository.
+Create a configuration file to run on your system, using a template in ./config
+
+## Configuration of your bashrc for nextflow
+
+As per today, this pipeline will only run with containers. 
+You will need some configuration of paths nextflow will use to cache and store those containers, according to your system.
+
+NB: Please see here for the specific instructions for [SAGA users](./SAGA_USERS_instructions)
+
+
+
+
+
 
 
 
