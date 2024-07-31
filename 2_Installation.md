@@ -71,7 +71,7 @@ Create a configuration file to run on your system, using a template in ./config
 As per today, this pipeline will only run with containers. 
 You will need some configuration of paths nextflow will use to cache and store those containers, according to your system.
 
-NB: Please see here for the specific instructions for [SAGA users](./SAGA_USERS_instructions)
+**NB: Please see here for the specific instructions for [SAGA users](./SAGA_USERS_instructions)**
 
 
 
