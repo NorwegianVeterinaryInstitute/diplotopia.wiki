@@ -3,14 +3,14 @@ Documentation pipeline
 # DIPLOTOPIA Pipeline
 
 The development of this pipeline started out to be able to analyze _Saprolegnia Parasitica_ genetic data.
-The pipeline will (we hope) be further developped as other needs to study diploid organisms arise.
+The pipeline will (we hope) be further developed as other needs to study diploid organisms arise.
 
 The purpose of the current track implemented in the pipeline is to help and guide the steps leading to variant calling on a poplation of diploid organism  
 
 - do and determine what is the best assembly possible for a (diploid) organism you never worked with, previously (or not well studied). This means testing different assembly methods, to obtain the best possible assembly given the data at hand.
 - Choosing, cleaning and then using the best haploid assembly to detect variants within a population of genomes from the same species.
 
-To do so we have developped several tracks (workflows), some of which might have different options (sub-workflows) that can be activated or deactivated.
+To do so we have developed several tracks (workflows), some of which might have different options (sub-workflows) that can be activated or deactivated.
 
 ## Pipeline status 
 
@@ -125,7 +125,7 @@ A summary table for completness (BUSCO) is generated using a R-quarto script (se
 Note that it is also possible to run FILTER_CONTIGS track in COMPASS, this is for convenience during rerun, and when you are sure you have defined your filtering expression correctly. 
 
 <!-- TODO put this part as optional ! in the pipeline-->
-Eventual contamination of the assemblies is checked using a kmer approach (KRAKKEN2). Note that this information is purly indicative (and a deviation of normal KRAKEN2 usage). Moreover if the organism that you are interested in in NOT included in the kraken database that is used, this will most certainly report errorneous taxon content. 
+Eventual contamination of the assemblies is checked using a kmer approach (KRAKEN2). Note that this information is purely indicative (and a deviation of normal KRAKEN2 usage). Moreover if the organism that you are interested in in NOT included in the kraken database that is used, this will most certainly report erroneous taxon content. 
 
 See also [Installation##Obtain_necessary_external databases], as this track require a kraken database to be either downloaded or created specifically for your analysis. 
 <!-- TODO check that the infor is available and correct here -->
@@ -184,7 +184,7 @@ First, reads are mapped (using MINIMAP) to the (decontaminated) assembly <!-- if
 Based on this classification, haplotigs and other ambiguous contigs are discared from the original input assembly.
 
 <!-- TODO  : THINK 
-NB: it also allow, by examining the difference to the completeness and size of the assembly previously obtained, to evaluate how many alleles were assembled separately 
+NB: it also allows, by examining the difference to the completeness and size of the assembly previously obtained, to evaluate how many alleles were assembled separately 
 - would be an estimate
 - eg can have chimeaa / remove the complete version instead of incomplete version of a gene ? 
 ? could it be used to provide a general idea of polymorphism at the level it was given before for sapro ? hein ... brrr 
@@ -229,7 +229,7 @@ variant calling and filtering.
 As mentioned in [FREEBAYES repository](https://github.com/freebayes/freebayes), 
 > "Users are encouraged to examine their output and both variants which are retained and those they filter out".
 
-We certainly encorage this practice, as this will allow to adjust filtering criteria, and might also hint about improvement to be gained at the reads mapping filtering and/or assembly masking stages. 
+We certainly encourage this practice, as this will allow to adjust filtering criteria, and might also hint about improvement to be gained at the reads mapping filtering and/or assembly masking stages. 
 
 
 References
