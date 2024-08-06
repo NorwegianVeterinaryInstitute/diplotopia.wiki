@@ -365,30 +365,49 @@ _Filtering of mapped reads: SAMTOOLS parameters_
 <!-- ! TODO add the meaning here  see filtering reads --> 
 
 
-_Variant **Calling** parameters_
+_Variant **Calling** parameters: Freebayes_
 
 - `vcf_ref = null` (optional) a vcf file that is used as reference to force calling variants at particular alleles, eg. to standardize with a previous population analysis. Note that the variant calling MUST have used the same assembly/haploSSembly as reference for variant calling (coordinate system) 
 
 - `chunk_size = 100000` chunks the reference to parallelize variant calling to use [Freebayes parallel](https://github.com/freebayes/freebayes)
 
-- `freebayes_args = "--min-coverage 10"` **flexible argument** : parameters to pass to freebayes to control variant calling. By default the only option is to not call variants from which reads coverage (after having filtered the mapped reads) are represented by in less than 10 reads. 
+- `freebayes_args = "--min-coverage 10"` **flexible argument** : parameters to pass to freebayes to control variant calling. By default the only option is to not call variants from which reads coverage (after having filtered the mapped reads) are represented by in less than 10 reads.
+
+<span style="display:inline-block;margin-left:2em;">
+Freebayes default parameters to call variants for diploid organisms: `--min-alternate-count 2 --min-alternate-fraction 0.2` have not been modified and are thus employed here; see [Freebayes instructions](https://github.com/freebayes/freebayes)
+<br></br> 
 
 > Note: The list of available options can be optained with freebayes by typing `freebayes -h`. For convenience it has been copied and linked [here](./tools_options/Freebayes_Options.md)
+</span>
 
-_Variants **Filtering** parameters_
+
+_Variants **Filtering** parameters: bcftools_
 - `filter_args = "-i 'QUAL>=100 && FMT/DP >= 30 && FMT/QA >= 100'"` **flexible argument** : parameters to pass to freebayes to control the filtering of valid variants. 
 
+<span style="display:inline-block;margin-left:2em;">
 
 Par default $QUAL \geq 100$ means that we require variants to be called with a minimum quality/error rate corresponding to phred 100. There is a very high probability that there is a polymorphism at this loci ![QUAL meaning](./files/p_polym_phred2.png)  
 
-Par default $FMT/DP \geq 30$ means that 
+Par default $FMT/DP \geq 30$ means that variants are not called if the Read Depth at the loci is below 30. 
 
-Par default $FMT/QA \geq 100$ means that 
+Par default $FMT/QA \geq 100$ sum of quality of the alternate observations (phred) is required for a variants to be called at specific site. 
+</span>
 
 
 > Note: The headers/fields that are reported by freebayes have been copied and linked [here](./tools_options/Freebayes_headers.md) and can be employed to adjust the filtering parameters according to your requirements. 
 
+_Other_
+Please review 
+`purgehaplotigs_maxdepth` parameter for completness at this parameter is used to re-estimate the histograms of ploidy with purge haplotigs (informational)
 
+
+#### Additional information 
+
+You might want to refere to this document if you wish to adjust filtering of mapped reads [SAM/BAM format specification v1](https://samtools.github.io/hts-specs/SAMv1.pdf)
+
+You might want to refere to this document if you wish to adjust calling and filtering of variants: [ The variant Call Format v4.2](https://samtools.github.io/hts-specs/VCFv4.2.pdf)
+
+<!-- ! HERE CONTINUE Find -->
 #### Example of command for SAGA users:
 
 ```bash
@@ -402,6 +421,6 @@ NF="/cluster/projects/nn9305k/bin/nextflow_23.04.4"
 NFCONFIG="${DIPLO}/SAGA/nextflow.config"
 CONFIG="${DIPLO}/SAGA/saga_sapro.config"
 
-$NF run $MAIN -c $NFCONIG -c $CONFIG --out_dir . -work-dir $USERWORK/haplopurge  --track haplopurge --input happlopurge_input.csv  -profile apptainer --purge_phase all -resume 2>&1 | tee nf.runlog
+$NF run $MAIN -c $NFCONIG -c $CONFIG --out_dir . -work-dir $USERWORK/diplotopia/vahaplopurge  --track haplopurge --input happlopurge_input.csv  -profile apptainer --purge_phase all -resume 2>&1 | tee nf.runlog
 
 ```
