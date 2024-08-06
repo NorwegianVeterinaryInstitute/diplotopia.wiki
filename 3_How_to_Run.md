@@ -16,27 +16,36 @@ Nextflow >= 23.04.4
 You will need to download some databases manually and provide the path of where they are located
 ([see pipleline installation](./2_Installation.md##Obtain_necessary_external_databases) ) 
 
+Nextflow requires java to be installed (see nextlow documentation). 
+This pipeline has been tested using Java v 17.0.4
+
 ## Information : Running the pipeline
 
 ### with containers
 
 It is currently only possible to use the pipeline with containers. 
 Tested using apptainer. 
+<!-- TODO -- update if gets done with conda -->
 
 ### with conda 
 
 NOT IMPLEMENTED YET
 
 ### SAGA users only 
-Please use apptainer as container
+Please use apptainer as container.
+See [here](./SAGA_USERS_instructions) for configuration in SAGA (for all nextflow pipelines).
 
 ### Which options can I choose
 
-please have a look at `diplotopia/nextflow.config` file. 
+<!-- TODO -- update when finalized -->
+For an updated list of available options, please have a look at `diplotopia/nextflow.config` file (or online [HERE](https://github.com/NorwegianVeterinaryInstitute/diplotopia/blob/main/nextflow.config)). The nextflow.config file provides the options (and ssociated description) that are currently implemented in the pipeline. It also allows you to check what default options are used in the pipeline. 
 
-It provides the options that are currently implemented and the default options are indicated. 
+You do not need to change this file to change options that are used differently from run to run. 
+The desired options can be given when launching the pipeline (see below) thanks to the priority order during nextlow configuration at runtime. However, the priority order means that you should put the options that you want to change after having mentionned any other configuration file that contains parameters affecting the pipeline options. 
 
-You do not need to change this file to change options, desired options can be given when launching the pipeline (see belowr) due to the priority order that is used by nextflow 
+See [nextflow documentation on configuration priority](https://www.nextflow.io/docs/latest/config.html) for more information.
+
+Note: Available options will also be described for each track of the pipeline. 
 
 
 ## Running each track
@@ -46,128 +55,305 @@ General running structure
 
 General nextflow synthax 
 ```bash
-
+<path>/nextflow run <path>/main.nf -c <path/conf>/<selected>.config <optional: -c otherconfig> --outdir <path> --workdir <path> \
+--track <track> --input <input.csv> --<option value> -profile <profile> 
 ```
 
+Note: 
+> It is usually easier to use variables to put the full paths - the command gets clearer
 
-For saga users: 
+
+<!-- TODO change DIPLO path when installing for other things than testing -->
+
+---
+**For saga users:**
+
+The `nextflow.config` file and slurm configuration file `saga_sapro.config` are in a specific SAGA subdirectory in the pipeline. We need to use those configs for the pipeline to launch correctly. 
+
+
+<!-- TODO merge folder/files from the dev branch. For now use my dir ! -->
 ```bash
+# path of the pipeline directory
+DIPLO="/cluster/projects/nn9305k/active/evezeyl/projects/Saprolegnia/git/diplotopia"
 
+module purge 
+module load Java/17.0.4
+
+MAIN="${DIPLO}/main.nf" 
+NF="/cluster/projects/nn9305k/bin/nextflow_23.04.4"
+NFCONFIG="${DIPLO}/SAGA/nextflow.config"
+CONFIG="${DIPLO}/SAGA/saga_sapro.config"
+
+$NF run $MAIN -c $NFCONFIG -c $CONFIG --out_dir <path> -work-dir $USERWORK/diplotopia/<track>  --track <track> --input <input.csv> --<option value> -profile apptainer -resume 2>&1 | tee <date>_nf.runlog
 ```
 
+> For the time being, I strongly recomend to add -resume and the external redirection to the log - it will be easier to debug (expected some problems at the beginning)
+
+---
 
 ### 1. PURELY_RAW (under dev)
 
 Pre-assembly. Detection and filtering out (optional) of contaminated reads, prior to assembly. 
 
+Options implemented: 
+```bash
+
+```
+
+
 ### 2. TRYASSEMBLY (under dev)
  
 - multiple assemblies test 
 
+Options implemented: 
+```bash
+
+```
+
 ### 3. FILTER_CONTIGS 
+
+Purpose: Filtering out contigs that do not represent the genome of the organism of interest
+
+#### input preparation
+
+#### Options curently implemented: 
+
+- `blastDB = null` please provide the path of your blast database (once at installation)
+- `ranked_taxo_file = null`" please provide the path of NCBI taxonomic file: "rankedlineage.dmp" (once at installation)
+
+- `positive_filter = null` rlang filtering expression, any contigs detected as corresponding (positive) to this filtering criteria will be kept in the dataset. Example "phylum == 'Oomycota'" . **! OOPS : Be aware that the external brackets need to be double**. See [here](./Filtering_contigs) for additional examples. 
+
+- `evalue_min = 1e-20` query results where positive filtering expression is TRUE, are only considered as valid if the blast $evalue \geq 1e-20$
+- `perc_identity_min = 95` query results where positive filtering expression is TRUE, are only considered as valid if the blast identify measure of the query $\geq 95\%$ identity with the target sequence.
 
 
 ### 4. COMPASS 
 
 Purpose: Evaluation of assembly quality and compleness, for comparison of assemblies with different methods/assemblers. This in order to guide the choice of which assembly to use for downstream analyses.
 
-input: input.csv -> example input_compare.csv
-
-A comma delimited file containing the following fields in the same and exact order
+#### input preparation
+"input.csv"  : A comma delimited file containing the following fields: 
 `ID,assembly,longreads,R1,R2,type,comments`
 
-> `comments` are not used, its just a reminder for you, you do not have to write anything, but the column must be present. You can write several comments but you should not use `,` in the comments. Use eg. `|` instead.
+Note: 
+> The field `comments` is not used during analysis but must be present and can be left empty. Its purpose to allow you to put some notes in your input files, **as long as you do not use commas as separator**. You can eg. write several comments using `|` instead of `,`  to write long comments. 
 
-If you only have long reads :
+If you only have _long reads_ :
 
 - Set `NA` in "R1" and "R2" fields
 - Set `long`in "type" fields
 
-If you only have short reads :
+If you only have _short reads_ :
 
 - Set `NA` in "longreads" field
 - Set `short`in "type" field
 
-If you have both long and short reads :
+If you have **both** long and short reads :
 
 - Set `hybrid`in "type" field
 
-Example of command for SAGA users:
+----
+
+#### Options curently implemented: 
+
+_Contigs classification and removal of contaminated contigs_
+- `remove_contaminants = "no"`   if "yes" then activates FILTER_CONTIGS with the selected parameters 
+<!-- purpose : use at rerun - when one is sure of the parameters to use -->
+
+_Detection of contaminants in assemblies_
+- `krakenDB = null`  please provide the path of the kraken database to use (eg. once at installation), see also [how to install](./2_Installation). Option for detecting contaminants in assemblies 
+<!-- TODO we need to improve this part and adapt to assemblies -->
+
+_Assembly quality assessment with QUAST_ 
+- `which_quast = "ref"` : options: "ref", "assembly", "both" : if quast is to be run with an external reference and/or using an internal assembly was reference. 
+
+<span style="display:inline-block;margin-left:2em;">
+Path of the external genome/asssembly and of its annotations (.gff), to be use as external reference for assembly quality assessment using quast. (if option)
+
+Can eg. be provided at laucn time using `--quast_ref <path>` 
+- `quast_ref = null`  
+- `quast_annot = null`  
+
+Path of the internal assembly that is used by QUAST
+- `quast_ref_assembly = null`
+
+QUAST native options: 
+- `min_contig = 500` only shows contigs of size $ \geq 500 \; bp$
+- `plot_format = "svg"`
+</span>
+
+
+_Assembly completeness assessment with BUSCO_ 
+
+- `lineage_dataset = null` A list of lineages to use, separated by commas. Ex.:  "alveolata_odb10,stramenopiles_odb10,eukaryota_odb10" 
+
+- `busco_download_path = null` please provide the path where busco lineages databases have been donwloaded (should be ending with `busco_downloads`)
+    
+----
+#### Example of command for SAGA users:
 
 ```bash
-module purge
+DIPLO="/cluster/projects/nn9305k/active/evezeyl/projects/Saprolegnia/git/diplotopia"
+
+module purge 
 module load Java/17.0.4
 
-MAIN="/cluster/projects/nn9305k/active/evezeyl/projects/Saprolegnia/git/2023_Saprolegnia_pilot/code/nf/main.nf"
+MAIN="${DIPLO}/main.nf" 
 NF="/cluster/projects/nn9305k/bin/nextflow_23.04.4"
-CONFIG="/cluster/projects/nn9305k/active/evezeyl/projects/Saprolegnia/git/2023_Saprolegnia_pilot/code/nf/conf/saga_sapro.config"
+NFCONFIG="${DIPLO}/SAGA/nextflow.config"
+CONFIG="${DIPLO}/SAGA/saga_sapro.config"
 
 # Synthax
-<nextflow> run -c saga_slurm.config --outdir <outputdir>  -work-dir <$USERWORK/something> [--<optional params> ]
-$NF run $MAIN -c $CONFIG --out_dir . -work-dir $USERWORK/SAPRO  --track coverage --input input.csv  -profile apptainer -resume
+$NF run $MAIN -c $NFCONIG-c $CONFIG --outdir <path>  -work-dir <$USERWORK/diplotopia/COMPASS --track coverage --input input.csv [--<optional params> ] -profile apptainer 
 ```
 
-> - resume can be ommited but good for relaunch
->   You can have a look at the parameters you can adjust in `.nextflow/config` file.
->   All the parameters in the params{} section can be modified with the command line using `--<name_param value_param>` option. (Note double dash).
+**if you are relaunching add `-resume`**
+
+All the optional parameters are given in `nextflow.config` file. To change those, use :
+`--<parameter_name> <value>`
 
 ### 5. HAPLOPURGE
 
-First trial - allows to determine params
+Purpose: Obtaining an haploid representation of the genome (HaploSSembly)
 
---purge_phase : hist | cov | purge | all
+<!-- ! TODO for short reads -->
 
-This parameters allows you to make the pipeline stop when you need to take a decision, adjust parameters phase by phase. First using : `hist`, then `cov`, followed by `purge` until you are satistified with the results.
-`all` will run everything, allowing you to get a clean run with all the parameters set (eg. prior to publication)
 
+This track takes advantage of the option `-resume` implemented in nextflow to run a pipeline that would otherwise require decision/user input; which is otherwise in opposition to the principe of pipeline running. 
+
+Running this track step by step with the -resume option will allow you to find the parameters that should be used, and allow you to rerun all the steps at once when you know what parameters to use, eg. prior to writing your definitive results. 
+
+#### input preparation
+"input.csv"  : A comma delimited file containing the following fields: 
+`ID,assembly,longreads,R1,R2,type,haplo_low,haplo_mid,haplo_high,comments`
+
+It is an extension of the [COMPASS Track](./3_How_to_Run.md###4._COMPASS) input, as it includes
+additional fields `haplo_low`, `haplo_mid`, `haplo_high` which are required for purging haplotigs.  
+
+If you do not know which parameters to employ in `haplo_low`, `haplo_mid`, `haplo_high` fields yet, please Set `NA` in those fields. 
+
+`haplo_low`, `haplo_mid`, `haplo_high` corresponds to purge haplotigs `low`, `mid`, `high` parameters (step1) and need to be provided in input.csv. This allows you to check different assemblies with data (leading to different reads coverage).
+
+
+#### Options curently implemented: 
+
+_Running the track  step by step:_
+
+- `--purge_phase  =  null` : indicate either "hist" (1) OR "cov" (2) OR "purge" (3) OR "all"  
+
+This parameters allows you to make the pipeline stop when you need to take a decision and adjust the parameters of the pipeline step by step. First using : `hist`, then `cov`, followed by `purge` until you are satistified with the results. `all` will run everything, allowing you to get a clean run with all the parameters set (eg. prior to writing an article).
+
+The results of `hist`stage will allow you to choose the `haplo_low`, `haplo_mid`, `haplo_high` parameters, which are the coverage cutoff parameters "low, mid, and high", defined by [purge haplotigs software](https://bitbucket.org/mroachawri/purge_haplotigs/src/master/) 
+
+
+
+
+![choosing parameters for purge haplotigs](https://bitbucket-assetroot.s3.amazonaws.com/repository/Ej8Mz7/84978409-phased_coverage_histogram.png?AWSAccessKeyId=ASIA6KOSE3BNG544Y6EG&Signature=LtNEErYzyv459JKKIPSrN1zJy28%3D&x-amz-security-token=IQoJb3JpZ2luX2VjEAQaCXVzLWVhc3QtMSJIMEYCIQDEW35mJ0MY47%2BLj8C27zkdJryGp8RWOMBrIeufNf1QMwIhAIM9nOUMkDcJaafLUZCm2yahzBqzG2HEaltEJLSYydB3KrACCO3%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEQABoMOTg0NTI1MTAxMTQ2IgyfDEStr8CukwwXi1YqhAL5TPJefb34V2h%2BZvMuIWjCkkOZSfFBtMsMAKpvmeVatd%2B%2BQuR3CIVJEHbrnlzs3zVG8PWxSA4fTMUhBmE3TT1%2F%2FfEGy%2BW6lGj%2BA5Ma4AV8q75eM7pyX%2F6swUyj24S3qRxQnxbdgxj8RfIYFdPNbVVHkn%2BF98CzOwQCkchZNhf6ikPQJAuZjoXrRe1BxR1M6WmbaPQKdyNPrxiUYhSkgxykjUw7IzWXqSF2x7k8ntXLMKLw2mA0FCigtyTopkZUjLntVT4MWAKmKj8yb%2FwyfQ6insenrbrBSM70rUhPR6YLWoamLMMk1kMOoeYsRe4%2FY9ScBC%2FXuSOruUtSwC4YeOzI39%2B0KzCSmci1BjqcAd%2FKI5ikk81yK4Kj%2FdQdSHsh6hsbB%2FWMWC7cNftVwZ1OFJcHVgaNiUctAbNZweJUP0%2BKoLEnwgP7awUjKmG%2FLcJVzPMvepI%2F2NsqwMON1G6guW%2FT%2BWdW2IDxKfjdxpLsj3dGe%2BaOPdxZ4WYSWN0wRbKo8KkGKrw6DPlKtoE8rGAf41%2FaMbA0Dyl4hb4Ny9rsb9qU2d6YmBsT9QHY1g%3D%3D&Expires=1722946911)
+> Citat: Purge Haplotigs sofware <https://bitbucket.org/mroachawri/purge_haplotigs/src/master/>
+
+
+---
+The improvement of the assembly, towards an HaploSSembly is then under control of the following parameters: 
+
+- `purgehaplotigs_maxdepth = 200` : purge haplotigs  `depth` parameter (step1). The maximum cutoff for depth. Adjust higher than your expected coverage, and to obtain a readeable histogram. 
+- `haplo_junk = 80` : purge haplotigs `junk` parameter (step2). Junk coverage threshold for haplotigs (integer). % contig where low/high, if $\geq$ % then is assigned as junk. Junk is not removed if **> 100**  <!-- really not sure what it means proportion ? or -->
+- `haplo_suspect = 80` : purge haplotigs `suspect` parameter (step2). Coverage threshold for suspect haplotigs (integer). Contig is suspect if diploid coverage is $leq$ % of the contig 
+> aka. alleles at a locus are given in a different contig. 
+
+- `haplo_align_cov = 70` : purge haplotigs `align_cov` parameter (step3). 
+<!-- TODO check if I understood correctly --- I am really not sure this one 
+The cutoff percentage of the contig length from which the reads coverage is estimated to be haploid. Above this percentage, the contig is considered as an haplotig.  
+-->
+The read covearge cutoff at which the contig is estimated to be haploid. Bellow this percentage, 
+the contig is considered as an haplotig.  
+
+<!-- check if I understood correctly -->
+- `haplo_max_match = 250` : purge haplotigs `max_match` parameter (step3). 
+The % read covearge cutoff at which the contig is estimated to be repetitive <!-- equivalent to polyploid --> Above this percentage, the contig is considered to be repeated.  
+
+<!-- BECAUSE I really am not sure I left those as is-->
+<!-- TODO get the dotplots for the choosen contig -->
+
+#### Example of command for SAGA users:
+Example of initial run 
 ```bash
+DIPLO="/cluster/projects/nn9305k/active/evezeyl/projects/Saprolegnia/git/diplotopia"
+
 module purge 
 module load Java/17.0.4
 
-MAIN="/cluster/projects/nn9305k/active/evezeyl/projects/Saprolegnia/git/2023_Saprolegnia_pilot/code/nf/main.nf" 
+MAIN="${DIPLO}/main.nf" 
 NF="/cluster/projects/nn9305k/bin/nextflow_23.04.4"
-CONFIG="/cluster/projects/nn9305k/active/evezeyl/projects/Saprolegnia/git/2023_Saprolegnia_pilot/code/nf/conf/saga_sapro.config"
+NFCONFIG="${DIPLO}/SAGA/nextflow.config"
+CONFIG="${DIPLO}/SAGA/saga_sapro.config"
 
-$NF run $MAIN -c $CONFIG --out_dir . -work-dir $USERWORK/haplopurge  --track haplopurge --input happlopurge_input.csv  -profile apptainer --purge_phase all -resume 2>&1 | tee nf.runlog
+# first time
+$NF run $MAIN -c $NFCONIG -c $CONFIG --outdir <path> -work-dir <$USERWORK/diplotopia/HAPLOPURGE --track haplopurge --input input.csv [--<optional params> ] --purge_phase hist -profile apptainer -resume 2>&1 | tee haplopurge_hist.runlog
+
+# rerun all (do not resume)
+$NF run $MAIN -c $NFCONIG -c $CONFIG --out_dir . -work-dir -work-dir <$USERWORK/diplotopia/HAPLOPURGE --track haplopurge --input input.csv --haplo_junk 105 -profile apptainer --purge_phase all | tee haplopurge_all.runlog
 ```
 
-When having chosen the options for junk eg.
-The following parameters will allows to adjust how the haploits and haploid assembly are recovered. 
-The pipeline defaults are dicated bellow
-- `haplo_junk` = 80
-- `haplo_suspect` = 80
-- `haplo_align_cov` = 70
-- `haplo_max_match` = 250
-
-eg. 
-```bash
-$NF run $MAIN -c $CONFIG --out_dir . -work-dir $USERWORK/haplopurge  --track haplopurge --input happlopurge_input.csv  --haplo_junk 105 -profile apptainer --purge_phase all -resume 2>&1 | tee nf.runlog
-```
-    // Those need to go into csv file as input and if NA .. only do the hist
-    //haplo_low = 30 // low coverage threshold for haplotigs - integer
-    //haplo_mid = 82 // mid coverage threshold for haplotigs - integer
-    //haplo_high  = 175 // high coverage threshold for haplotigs - integer
+---
 
 ### 6. VARWRRUM: 
 
+Purpose: Variant calling (incl. at the population level, filtering and normalisation) 
 
-This track is separated in different phases, that will allow you to run only a portion of the pipeline, until you fell confident that all the parameters are adjusted correctly 
-You need to provide which phase you want to run (no phase selected by default)
-- `phase` == null // "prep_ref" | "prep_samples" | "call_variants"
+#### input preparation
+"input.csv"  : A comma delimited file containing the following fields: 
+
+<!-- 
+`ID,assembly,longreads,R1,R2,type,comments`
+HaploSembly csv input file (ID,assembly,R1,R2,comments) 
+-->
+
+Note: 
+> The field `comments` is not used during analysis but must be present and can be left empty. Its purpose to allow you to put some notes in your input files, **as long as you do not use commas as separator**. You can eg. write several comments using `|` instead of `,`  to write long comments. 
+
+A second input file, containing information specific to the reference that will be employed for variant calling, must be provided to the pipeline using `--ref_input ref_input.csv`
+
+ref_input.csv is a comma delimited file containing the following fields:  `ID,assembly,R1,R2,comments` of the haploid reference that will be employed for variant calling. It contains the reference ID, the path to the reference sequence, and optionally the path of the reads that have been used to buid this reference assembly (purpose for masking regions with high coverage). 
+
+Note: 
+> As for input.csv the comments fields is not used for analyses but allows you to keep some notes. 
 
 
+
+**! Not implemented yet**
+It can also contain the path of R1 and R2 reads if you desire to softmask the regions of high reads coverage (repeats) of the reference, so they are not used for variant calling. 
+<!-- ! TODO do for long reads -->  
+<!-- ! TODO Implement coverage based reference masking -->  
+
+
+#### Options curently implemented: 
+
+_Running the track  step by step:_
+
+Allows parameter adjustments, see eg. masking the reference, filtering mapped reads and filtering variants parameters.  
+<!-- TODO ? should we change to var_phase ? -->
+<!-- ! used ? --> 
+
+- `phase  =  null` : a choice to enter "prep_ref" (1) OR "prep_samples" (2) OR "call_variants" (3)
+
+This parameters allows you to run the pipeline step by step. Note `call_variants` will run everything if this has not been done before. This allows you to get a clean run with all the parameters set approriately (eg. prior to writing an article).
+
+
+
+
+#### Example of command for SAGA users:
 
 ```bash
+DIPLO="/cluster/projects/nn9305k/active/evezeyl/projects/Saprolegnia/git/diplotopia"
+
 module purge 
 module load Java/17.0.4
 
-
-MAIN="/cluster/projects/nn9305k/active/evezeyl/projects/Saprolegnia/git/2023_Saprolegnia_pilot/code/nf/main.nf" 
+MAIN="${DIPLO}/main.nf" 
 NF="/cluster/projects/nn9305k/bin/nextflow_23.04.4"
-CONFIG="/cluster/projects/nn9305k/active/evezeyl/projects/Saprolegnia/git/2023_Saprolegnia_pilot/code/nf/conf/saga_sapro.config"
+NFCONFIG="${DIPLO}/SAGA/nextflow.config"
+CONFIG="${DIPLO}/SAGA/saga_sapro.config"
 
-
-$NF run $MAIN -c $CONFIG --out_dir . -work-dir $USERWORK/haplopurge  --track haplopurge --input happlopurge_input.csv  -profile apptainer --purge_phase all -resume 2>&1 | tee nf.runlog
-
+$NF run $MAIN -c $NFCONIG -c $CONFIG --out_dir . -work-dir $USERWORK/haplopurge  --track haplopurge --input happlopurge_input.csv  -profile apptainer --purge_phase all -resume 2>&1 | tee nf.runlog
 
 ```
