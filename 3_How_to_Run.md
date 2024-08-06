@@ -313,18 +313,13 @@ Note:
 
 A second input file, containing information specific to the reference that will be employed for variant calling, must be provided to the pipeline using `--ref_input ref_input.csv`
 
-ref_input.csv is a comma delimited file containing the following fields:  `ID,assembly,R1,R2,comments` of the haploid reference that will be employed for variant calling. It contains the reference ID, the path to the reference sequence, and optionally the path of the reads that have been used to buid this reference assembly (purpose for masking regions with high coverage). 
-
-Note: 
-> As for input.csv the comments fields is not used for analyses but allows you to keep some notes. 
-
-
-
-**! Not implemented yet**
-It can also contain the path of R1 and R2 reads if you desire to softmask the regions of high reads coverage (repeats) of the reference, so they are not used for variant calling. 
+ref_input.csv is a comma delimited file containing the following fields:  `ID,assembly,R1,R2,comments` of the haploid reference that will be employed for variant calling. It contains the reference ID, the path to the reference sequence, and optionally the path of the reads that have been used to buid this reference assembly (purpose of softmasking regions with high coverage). **! Not implemented yet**
 <!-- ! TODO do for long reads -->  
 <!-- ! TODO Implement coverage based reference masking -->  
 
+
+Note: 
+> As for input.csv the comments fields is not used for analyses but allows you to keep some notes. 
 
 #### Options curently implemented: 
 
@@ -332,13 +327,66 @@ _Running the track  step by step:_
 
 Allows parameter adjustments, see eg. masking the reference, filtering mapped reads and filtering variants parameters.  
 <!-- TODO ? should we change to var_phase ? -->
-<!-- ! used ? --> 
 
 - `phase  =  null` : a choice to enter "prep_ref" (1) OR "prep_samples" (2) OR "call_variants" (3)
-
+<span style="display:inline-block;margin-left:1em;">
 This parameters allows you to run the pipeline step by step. Note `call_variants` will run everything if this has not been done before. This allows you to get a clean run with all the parameters set approriately (eg. prior to writing an article).
+</span>
+
+_Trimming reads prior to mapping: Trim Galore parameters_
+- `phred_score = 15`
+- `error_rate =  0.1`
+- `minlength = 20`
+
+<!-- while this might not be recommended by some authors, this allows easier croscheck visually - and as we filter potential second alignments this should not really be a problem -->      
+
+_Soft masking of the reference: bbmask_ 
+- `bbmask_entropy = 0.7` bbmask entropy parameter
+
+- `bbmask_maxcov = null` bbmask maxcov parameter (optional). ! Currently not implemented <!-- TODO to implement -->
+
+_Mapping reads: BWA mem parameters_ 
+- `bwamem_args = "-a -M"`  **flexible argument** : parameters to pass to bwa mem. 
+
+<span style="display:inline-block;margin-left:1em;"> 
+Default parameters: 
+<li> -a flags secondary alignments </li>
+<li> -M marks shorter split hits as secondary </li>
+kmer size can be adapted by adding -k eg. "-k 19"
+<br> </br>
+</span>
 
 
+
+_Filtering of mapped reads: SAMTOOLS parameters_
+
+- `min_mapq = 30` reads with MAPQ (mapping quality) $/leg 30$ are filtered out. (MAPQ given as a phread value) 
+- `filterout_tag = "-F 0x0008 -F 0x0100 -F 0x0400 -F 0x0800 -F 0x0004"` reads from which those tags are present are filtered out. See [sammtools flags](https://www.htslib.org/doc/samtools-flags.html) for flags code. 
+<!-- ! TODO add the meaning here  see filtering reads --> 
+
+
+_Variant **Calling** parameters_
+
+- `vcf_ref = null` (optional) a vcf file that is used as reference to force calling variants at particular alleles, eg. to standardize with a previous population analysis. Note that the variant calling MUST have used the same assembly/haploSSembly as reference for variant calling (coordinate system) 
+
+- `chunk_size = 100000` chunks the reference to parallelize variant calling to use [Freebayes parallel](https://github.com/freebayes/freebayes)
+
+- `freebayes_args = "--min-coverage 10"` **flexible argument** : parameters to pass to freebayes to control variant calling. By default the only option is to not call variants from which reads coverage (after having filtered the mapped reads) are represented by in less than 10 reads. 
+
+> Note: The list of available options can be optained with freebayes by typing `freebayes -h`. For convenience it has been copied and linked [here](./tools_options/Freebayes_Options.md)
+
+_Variants **Filtering** parameters_
+- `filter_args = "-i 'QUAL>=100 && FMT/DP >= 30 && FMT/QA >= 100'"` **flexible argument** : parameters to pass to freebayes to control the filtering of valid variants. 
+
+
+Par default $QUAL \geq 100$ means that we require variants to be called with a minimum quality/error rate corresponding to phred 100. There is a very high probability that there is a polymorphism at this loci ![QUAL meaning](./files/p_polym_phred2.png)  
+
+Par default $FMT/DP \geq 30$ means that 
+
+Par default $FMT/QA \geq 100$ means that 
+
+
+> Note: The headers/fields that are reported by freebayes have been copied and linked [here](./tools_options/Freebayes_headers.md) and can be employed to adjust the filtering parameters according to your requirements. 
 
 
 #### Example of command for SAGA users:

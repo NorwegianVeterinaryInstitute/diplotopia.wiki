@@ -1,6 +1,6 @@
 # Options available in Freebayes
 
-Optained using `freebayes -h`
+> Optained using `freebayes -h`
 
 usage: freebayes -f [REFERENCE] [OPTIONS] [BAM FILES] >[OUTPUT]
 
