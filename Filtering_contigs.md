@@ -3,24 +3,22 @@
 - subworflow : `FILTERING_CONTIGS.nf`
 - output directory : `/results/filter_contigs/${ID}` if `filter_contigs` track is used OR `/results/1_FILTER_CONTIGS` if `compass` track is used. 
 
-We choosed to use a "positive" filter, aka contigs are kept if they match ONE of the elements contained in the positive filtering expression. 
+We choosed to use a "positive" filter, aka contigs are kept if they match the positive filtering expression. 
 
 ##  Why to do so ? 
 
-If during the sequencing stage, some contaminants might have been sequenced. Contigs that result of the assembly of those contaminants might be retrieved, depending on which steps have been taken or not, prior to assembly, 
+Some contaminants might have been sequenced together with the organims of interest. Contigs that result of the assembly of those contaminants might be retrieved, depending on which steps have been taken (or not), prior to assembly, 
 
-We consider any contig a contaminant contigs, a contig that does not belong to the target organism of the study. This include eg. host, or other organism eg. bacterial contaminants from the lab. 
+Contaminant contigs are defined as contigs that do not belong to desired organism of study. This include eg. host, or other organism eg. bacterial contaminants from the lab. 
 
-It is good to ensure that no contaminant reads take part to analyses posterior to assembly. They can affect eg. evaluation of the completness of the obtained genome representation. 
+It is good to ensure that no contaminant reads take part to analyses posterior to assembly. They can affect eg. evaluation of the completness of the obtained genome representation; and you do not want to call snps that belong eg. to a commensal but not your targeted organism. 
 
-Here we attempt to determine to which organims each contig belong, and employ the taxonomic classification of each contig to filter out contaminant contigs. 
+With Filter contigs, we employ the taxonomic classification of each contig to filter out contaminant contigs. 
 
-You will need to define what contigs should be considered as contaminant, this by building a filtering expression that will keep only contigs that matches this positive criteria.You might need to adjust your positive filter and rerun the filtering of contigs to optain appropriate filtering. 
+You will need to define a filtering expression (positive), that will allow to keep only contigs that matches this expression. (Note that you might need to adjust your positive filtering expression and rerun the filtering of contigs to optain appropriate filtering.) 
 
-You will need to judge what taxon are likely be detected as real vs artifactual, according to the blast database you are using to classify contigs
+You will need to be able to judge what taxon are likely be detected as real vs artifactual, according to the blast database (and how well curated it is) you are using to classify contigs
 (Aka what the user believe to be true contaminants contigs vs artifacts due to classification database composition and classification process ).
-
-You will need to choose the most appropriate level (deepest possible) to create filtering expression efficiently, and find the right balance of not removing data that could be missclassified.
 
 ## Summary of the filtering strategy
 
@@ -129,9 +127,8 @@ You can refining the filtering expression :
 
 > Note: The filtering expression will be transformed in an rlang expression, thus it is important to **quote adequately**, so the filtering expression are passed correctly to R (double quote external, simple quotes internal).
 
-
 Advises:
-- Try to keep your filter as simple as possible. 
+- Try to keep your filter as simple as possible. The deepest taxonomical level choosen, the most simple is the filtering expression. 
 - Use branckets to separate complex filters more efficiently 
 - using `,` between expression create a list of filters that are treated as `and`
 - control in the "negative filtered taxon" that you did not remove any contig you wished to keep. 
