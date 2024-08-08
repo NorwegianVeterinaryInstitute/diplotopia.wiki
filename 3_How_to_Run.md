@@ -1,41 +1,22 @@
 # How to run
 
-```bash
+Bellow some short introduction on how to run the different tracks of the pipeline.
 
-```
-
-
-## Introduction
-
-This pipeline is written using [nextflow](https://www.nextflow.io/) DSL2. 
-
-## Requirements & prerequisites
-
-Nextflow >= 23.04.4
-
-You will need to download some databases manually and provide the path of where they are located
-([see pipleline installation](./2_Installation.md##Obtain_necessary_external_databases) ) 
-
-Nextflow requires java to be installed (see nextlow documentation). 
-This pipeline has been tested using Java v 17.0.4
-
-## Information : Running the pipeline
-
-### with containers
+## with containers
 
 It is currently only possible to use the pipeline with containers. 
 Tested using apptainer. 
 <!-- TODO -- update if gets done with conda -->
 
-### with conda 
+## with conda 
 
 NOT IMPLEMENTED YET
 
-### SAGA users only 
+## SAGA users only 
 Please use apptainer as container.
 See [here](./SAGA_USERS_instructions) for configuration in SAGA (for all nextflow pipelines).
 
-### Which options can I choose
+## Which options can I choose
 
 <!-- TODO -- update when finalized -->
 For an updated list of available options, please have a look at `diplotopia/nextflow.config` file (or online [HERE](https://github.com/NorwegianVeterinaryInstitute/diplotopia/blob/main/nextflow.config)). The nextflow.config file provides the options (and ssociated description) that are currently implemented in the pipeline. It also allows you to check what default options are used in the pipeline. 
@@ -50,22 +31,19 @@ Note: Available options will also be described for each track of the pipeline.
 
 ## Running each track
 
-General running structure 
-
-
 General nextflow synthax 
 ```bash
 <path>/nextflow run <path>/main.nf -c <path/conf>/<selected>.config <optional: -c otherconfig> --outdir <path> --workdir <path> \
 --track <track> --input <input.csv> --<option value> -profile <profile> 
 ```
 
-Note: 
-> It is usually easier to use variables to put the full paths - the command gets clearer
+Note: It is usually easier to use variables to put the full paths - the command gets clearer
 
 
 <!-- TODO change DIPLO path when installing for other things than testing -->
 
 ---
+
 **For saga users:**
 
 The `nextflow.config` file and slurm configuration file `saga_sapro.config` are in a specific SAGA subdirectory in the pipeline. We need to use those configs for the pipeline to launch correctly. 
@@ -135,8 +113,7 @@ Purpose: Evaluation of assembly quality and compleness, for comparison of assemb
 "input.csv"  : A comma delimited file containing the following fields: 
 `ID,assembly,longreads,R1,R2,type,comments`
 
-Note: 
-> The field `comments` is not used during analysis but must be present and can be left empty. Its purpose to allow you to put some notes in your input files, **as long as you do not use commas as separator**. You can eg. write several comments using `|` instead of `,`  to write long comments. 
+Note: The field `comments` is not used during analysis but must be present and can be left empty. Its purpose to allow you to put some notes in your input files, **as long as you do not use commas as separator**. You can eg. write several comments using `|` instead of `,`  to write long comments. 
 
 If you only have _long reads_ :
 
@@ -223,6 +200,8 @@ This track takes advantage of the option `-resume` implemented in nextflow to ru
 
 Running this track step by step with the -resume option will allow you to find the parameters that should be used, and allow you to rerun all the steps at once when you know what parameters to use, eg. prior to writing your definitive results. 
 
+--- 
+
 #### input preparation
 "input.csv"  : A comma delimited file containing the following fields: 
 `ID,assembly,longreads,R1,R2,type,haplo_low,haplo_mid,haplo_high,comments`
@@ -234,6 +213,7 @@ If you do not know which parameters to employ in `haplo_low`, `haplo_mid`, `hapl
 
 `haplo_low`, `haplo_mid`, `haplo_high` corresponds to purge haplotigs `low`, `mid`, `high` parameters (step1) and need to be provided in input.csv. This allows you to check different assemblies with data (leading to different reads coverage).
 
+--- 
 
 #### Options curently implemented: 
 
@@ -252,7 +232,6 @@ The results of `hist`stage will allow you to choose the `haplo_low`, `haplo_mid`
 > Citat: Purge Haplotigs sofware <https://bitbucket.org/mroachawri/purge_haplotigs/src/master/>
 
 
----
 The improvement of the assembly, towards an HaploSSembly is then under control of the following parameters: 
 
 - `purgehaplotigs_maxdepth = 200` : purge haplotigs  `depth` parameter (step1). The maximum cutoff for depth. Adjust higher than your expected coverage, and to obtain a readeable histogram. 
@@ -273,6 +252,8 @@ The % read covearge cutoff at which the contig is estimated to be repetitive <!-
 
 <!-- BECAUSE I really am not sure I left those as is-->
 <!-- TODO get the dotplots for the choosen contig -->
+
+---
 
 #### Example of command for SAGA users:
 Example of initial run 
@@ -300,26 +281,28 @@ $NF run $MAIN -c $NFCONIG -c $CONFIG --out_dir . -work-dir -work-dir <$USERWORK/
 
 Purpose: Variant calling (incl. at the population level, filtering and normalisation) 
 
+**Current implementation: Variants are called using short reads (illumina)**
+
+---
+
 #### input preparation
-"input.csv"  : A comma delimited file containing the following fields: 
+You will need to prepare two different input files for this track, both comma delimited files (.csv)
 
-<!-- 
-`ID,assembly,longreads,R1,R2,type,comments`
-HaploSembly csv input file (ID,assembly,R1,R2,comments) 
--->
+`input.csv`  : A comma delimited file, where you will indicate the information about samples you want to call variants for. The file must contain the following fields: `ID,R1,R2,ploidy,comments` . 
 
-Note: 
-> The field `comments` is not used during analysis but must be present and can be left empty. Its purpose to allow you to put some notes in your input files, **as long as you do not use commas as separator**. You can eg. write several comments using `|` instead of `,`  to write long comments. 
+`ref_input.csv` : A comma delimited file, where the information conserning the haploid reference that will be used for variant calling on all the samples is indicated. The file must contain the following fields: `ID,R1,R2,ploidy,comments` 
 
-A second input file, containing information specific to the reference that will be employed for variant calling, must be provided to the pipeline using `--ref_input ref_input.csv`
 
-ref_input.csv is a comma delimited file containing the following fields:  `ID,assembly,R1,R2,comments` of the haploid reference that will be employed for variant calling. It contains the reference ID, the path to the reference sequence, and optionally the path of the reads that have been used to buid this reference assembly (purpose of softmasking regions with high coverage). **! Not implemented yet**
+R1 and R2 fields are the path of respective reads corresponding to each sample (or to the haploid reference).
+Note: Short reads can be used for softmasking regions with high coverage in the reference. **! Not implemented yet**
 <!-- ! TODO do for long reads -->  
 <!-- ! TODO Implement coverage based reference masking -->  
 
+ID is the name for either the samples of the reference.
 
-Note: 
-> As for input.csv the comments fields is not used for analyses but allows you to keep some notes. 
+The field `comments` is not used during analysis but must be present and can be left empty. Its purpose to allow you to put some notes in your input files, **as long as you do not use commas as separator**. You can eg. write several comments using `|` instead of `,`  to write long comments. 
+
+---
 
 #### Options curently implemented: 
 
@@ -330,7 +313,7 @@ Allows parameter adjustments, see eg. masking the reference, filtering mapped re
 
 - `phase  =  null` : a choice to enter "prep_ref" (1) OR "prep_samples" (2) OR "call_variants" (3)
 <span style="display:inline-block;margin-left:1em;">
-This parameters allows you to run the pipeline step by step. Note `call_variants` will run everything if this has not been done before. This allows you to get a clean run with all the parameters set approriately (eg. prior to writing an article).
+This parameters allows you to run the pipeline step by step, when used in conjunction with `-resume`. Note `call_variants` will run everything if this has not been done before. This allows you to get a clean run with all the parameters set approriately (eg. prior to writing an article).
 </span>
 
 _Trimming reads prior to mapping: Trim Galore parameters_
@@ -340,13 +323,13 @@ _Trimming reads prior to mapping: Trim Galore parameters_
 
 <!-- while this might not be recommended by some authors, this allows easier croscheck visually - and as we filter potential second alignments this should not really be a problem -->      
 
-_Soft masking of the reference: bbmask_ 
+_Soft masking of the reference: bbmask parameters_ 
 - `bbmask_entropy = 0.7` bbmask entropy parameter
 
 - `bbmask_maxcov = null` bbmask maxcov parameter (optional). ! Currently not implemented <!-- TODO to implement -->
 
 _Mapping reads: BWA mem parameters_ 
-- `bwamem_args = "-a -M"`  **flexible argument** : parameters to pass to bwa mem. 
+- `bwamem_args = "-a -M"` a **flexible argument** : parameters to pass to bwa mem. 
 
 <span style="display:inline-block;margin-left:1em;"> 
 Default parameters: 
@@ -357,17 +340,16 @@ kmer size can be adapted by adding -k eg. "-k 19"
 </span>
 
 
-
-_Filtering of mapped reads: SAMTOOLS parameters_
+_Filtering of mapped reads: Samtools parameters_
 
 - `min_mapq = 30` reads with MAPQ (mapping quality) $/leg 30$ are filtered out. (MAPQ given as a phread value) 
 - `filterout_tag = "-F 0x0008 -F 0x0100 -F 0x0400 -F 0x0800 -F 0x0004"` reads from which those tags are present are filtered out. See [sammtools flags](https://www.htslib.org/doc/samtools-flags.html) for flags code. 
-<!-- ! TODO add the meaning here  see filtering reads --> 
 
+Note: This will filter out reads where one is unmapped/unpaired, and will filterout positions that are secondary alignment and supplementary alignments. <!-- ! TODO we need to review again I think --> 
 
 _Variant **Calling** parameters: Freebayes_
 
-- `vcf_ref = null` (optional) a vcf file that is used as reference to force calling variants at particular alleles, eg. to standardize with a previous population analysis. Note that the variant calling MUST have used the same assembly/haploSSembly as reference for variant calling (coordinate system) 
+- `vcf_ref = null` (optional) a vcf file that is used as reference to force calling variants at particular alleles, eg. to standardize with a previous population analysis. Note that the variant calling MUST have used the same assembly/haploSSembly as reference for variant calling. 
 
 - `chunk_size = 100000` chunks the reference to parallelize variant calling to use [Freebayes parallel](https://github.com/freebayes/freebayes)
 
@@ -397,17 +379,10 @@ Par default $FMT/QA \geq 100$ sum of quality of the alternate observations (phre
 > Note: The headers/fields that are reported by freebayes have been copied and linked [here](./tools_options/Freebayes_headers.md) and can be employed to adjust the filtering parameters according to your requirements. 
 
 _Other_
+
 Please review 
 `purgehaplotigs_maxdepth` parameter for completness at this parameter is used to re-estimate the histograms of ploidy with purge haplotigs (informational)
 
-
-#### Additional information 
-
-You might want to refere to this document if you wish to adjust filtering of mapped reads [SAM/BAM format specification v1](https://samtools.github.io/hts-specs/SAMv1.pdf)
-
-You might want to refere to this document if you wish to adjust calling and filtering of variants: [ The variant Call Format v4.2](https://samtools.github.io/hts-specs/VCFv4.2.pdf)
-
-<!-- ! HERE CONTINUE Find -->
 #### Example of command for SAGA users:
 
 ```bash
@@ -421,6 +396,17 @@ NF="/cluster/projects/nn9305k/bin/nextflow_23.04.4"
 NFCONFIG="${DIPLO}/SAGA/nextflow.config"
 CONFIG="${DIPLO}/SAGA/saga_sapro.config"
 
-$NF run $MAIN -c $NFCONIG -c $CONFIG --out_dir . -work-dir $USERWORK/diplotopia/vahaplopurge  --track haplopurge --input happlopurge_input.csv  -profile apptainer --purge_phase all -resume 2>&1 | tee nf.runlog
+REFCSV="<path>/ref_input.csv"
+INPUTCSV="<path>/input.csv"
 
+$NF run $MAIN -c $NFCONIG -c $CONFIG --out_dir . -work-dir $USERWORK/diplotopia/VARWRRUM \
+--track varwrrum --input $INPUTCSV  --ref_input $REFCSV --phase call_variants \
+-profile apptainer -resume 2>&1 | tee varwrrum_nf.runlog
+```
+
+#### Additional information 
+
+You might want to refere to this document if you wish to adjust filtering of mapped reads [SAM/BAM format specification v1](https://samtools.github.io/hts-specs/SAMv1.pdf)
+
+You might want to refere to this document if you wish to adjust calling and filtering of variants: [ The variant Call Format v4.2](https://samtools.github.io/hts-specs/VCFv4.2.pdf)
 ```

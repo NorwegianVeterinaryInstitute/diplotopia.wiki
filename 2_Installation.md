@@ -1,11 +1,11 @@
 # Pipeline installation
 
+This pipeline is written using [nextflow](https://www.nextflow.io/) DSL2. 
 You need to have Nextflow >= 23.04.4 available on your system. 
 Please refer to [corresponding Nextflow documentation](https://www.nextflow.io/docs/latest/install.html)
-- running ...
+Nextflow requires Java to be available. This pipeline has been tested using Java v 17.0.4
 
-<!-- directly from github 
-MAYBE ONE DAY -->
+While nextflow will download/make software used in this pipeline available, you sill need to download some external databases and provide their path to use this pipeline.
 
 ## Obtain necessary external databases
 
