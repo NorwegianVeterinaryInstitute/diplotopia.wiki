@@ -92,7 +92,13 @@ Options implemented:
 
 Purpose: Filtering out contigs that do not represent the genome of the organism of interest
 
+--- 
+
 #### input preparation
+
+<!--TODO -->
+
+--- 
 
 #### Options curently implemented: 
 
@@ -103,6 +109,14 @@ Purpose: Filtering out contigs that do not represent the genome of the organism 
 
 - `evalue_min = 1e-20` query results where positive filtering expression is TRUE, are only considered as valid if the blast $evalue \geq 1e-20$
 - `perc_identity_min = 95` query results where positive filtering expression is TRUE, are only considered as valid if the blast identify measure of the query $\geq 95\%$ identity with the target sequence.
+
+--- 
+
+#### Example of command for SAGA users:
+
+```bash
+
+```
 
 
 ### 4. COMPASS 
