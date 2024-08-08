@@ -11,14 +11,14 @@ Some contaminants might have been sequenced together with the organims of intere
 
 Contaminant contigs are defined as contigs that do not belong to desired organism of study. This include eg. host, or other organism eg. bacterial contaminants from the lab. 
 
-It is good to ensure that no contaminant reads take part to analyses posterior to assembly. They can affect eg. evaluation of the completness of the obtained genome representation; and you do not want to call snps that belong eg. to a commensal but not your targeted organism. 
+It is good to ensure that no contaminant contigs remain in the genome that will be used post-assemblyas they can affect eg. the evaluation of the completness of the genome; moreover you do not want to call variants that belong to another species, do you ? 
 
-With Filter contigs, we employ the taxonomic classification of each contig to filter out contaminant contigs. 
+We employ the taxonomic classification of each contig to select contigs that only belong to the organism under study. To do so, the user will need to define a filtering expression (positive) that defines what is the correct taxonomy of the organism to be retrieved. This will allow to solely select contigs that matches this expression. (Note that you might need to adjust your positive filtering expression and rerun the filtering of contigs to optain appropriate filtering.) 
 
-You will need to define a filtering expression (positive), that will allow to keep only contigs that matches this expression. (Note that you might need to adjust your positive filtering expression and rerun the filtering of contigs to optain appropriate filtering.) 
-
-You will need to be able to judge what taxon are likely be detected as real vs artifactual, according to the blast database (and how well curated it is) you are using to classify contigs
+Note that is important to be able to judge what taxon are likely be detected that are real vs those that are artifactual. Indeed, even blast databases are not perfectly currated, and depending the organism you study, some real sequences might have been attributed to another organism. 
+<!--
 (Aka what the user believe to be true contaminants contigs vs artifacts due to classification database composition and classification process ).
+--> 
 
 ## Summary of the filtering strategy
 
