@@ -1,5 +1,8 @@
 # Diplotopia Pipeline
 
+- [ ] update with the docs - made with Quarto
+partciluarly <https://github.com/NorwegianVeterinaryInstitute/diplotopia/blob/main/docs/filter_contigs_choices.qmd>
+
 
 - [1. Description](./1_Pipeline_description)
 - [2. Installation](./2_Installation)
